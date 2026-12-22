@@ -43,6 +43,10 @@ li small{display:block;color:#2f7d4f;font-weight:600;font-size:17px}
 .when{color:#2f7d4f!important;font-weight:600!important}.quiet{background:none;border-color:transparent;text-decoration:underline;font-weight:500}.check{display:flex;gap:12px;align-items:center;font-weight:500}.check input{width:28px;height:28px;min-height:0;margin:0;flex:none}.two{display:flex;gap:12px}.two label{flex:1;min-width:0}
 .tabs{display:flex;gap:10px;margin-bottom:8px}.tabs button{flex:1}.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 #stories h2,#items h2{font:600 27px/1.25 Georgia,"Times New Roman",serif;margin:34px 0 12px}.line{border-left:3px solid var(--line);margin-left:8px;padding-left:20px}.line .item{position:relative}.line .item::before{content:"";position:absolute;left:-30px;top:22px;width:13px;height:13px;border-radius:50%;background:var(--blue);border:3px solid var(--bg)}.item h3{font-size:21px;line-height:1.3;margin:0}.none{color:var(--soft);margin:0}
+.gen{margin:0 0 26px}.gen>h2{font:600 22px/1.25 Georgia,"Times New Roman",serif;margin:0 0 10px}.kin{border:2px solid var(--line);border-top:4px solid #8a7f78;border-radius:12px;background:#fff;padding:12px;margin-bottom:12px}.kin>p{margin:0 0 10px;color:var(--soft);font-size:17px}.couples{display:flex;flex-wrap:wrap;gap:12px}
+.couple{display:flex;max-width:100%;border-radius:12px}.couple .pn+.pn{margin-left:-2px}.pn{position:relative;display:flex}.pn>button:first-child{min-width:118px;max-width:158px;padding:10px 12px;color:var(--ink);font-size:18px;line-height:1.25;font-weight:600;overflow-wrap:anywhere}.pn small{display:block;color:var(--soft);font-weight:400;font-size:15px;margin-top:2px}.pn.me>button:first-child{background:#e6eff6;border-color:var(--blue)}
+.pn.more>button:first-child{padding-bottom:42px}.plus{position:absolute;right:6px;bottom:6px;min-height:36px;min-width:44px;padding:2px 10px;font-size:18px;border-radius:18px;background:var(--blue);border-color:var(--blue);color:#fff}.plus.open{background:#fff;color:var(--blue)}
+.facts p{margin:0 0 8px}.link{border:0;background:none;padding:4px 0;min-height:44px;text-decoration:underline;margin-right:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 #status{text-align:center;color:var(--soft);margin-top:28px}
 </style>
 </head>
@@ -115,14 +119,14 @@ li small{display:block;color:#2f7d4f;font-weight:600;font-size:17px}
 
 <section id="list" hidden><div id="items"></div></section>
 
-<section id="home" hidden><button class="primary" id="goRec">Add a story</button><button class="wide" id="goListen">Our timeline</button><button class="wide" id="goList">See all questions</button><button class="wide" id="goFamily">Family members</button><button class="wide" id="goKeep" hidden>Keeping the stories safe</button><button class="wide" id="out">Sign out</button></section>
+<section id="home" hidden><button class="primary" id="goRec">Add a story</button><button class="wide" id="goListen">Our timeline</button><button class="wide" id="goTree">Family tree</button><button class="wide" id="goList">See all questions</button><button class="wide" id="goFamily">Family members</button><button class="wide" id="goKeep" hidden>Keeping the stories safe</button><button class="wide" id="out">Sign out</button></section>
 
 <section id="me" hidden><p class="q" style="min-height:0">Tell the family who you are</p><form id="meForm">
   <label>Your name<input id="myName" autocomplete="name" maxlength="60" required></label>
   <label><span class="rel"></span><select id="myRel" required></select></label>
   <button class="primary" id="meBtn">Save</button></form></section>
 
-<section id="keep" hidden>
+<section id="safe" hidden>
   <p class="msg" id="passedNote" hidden></p>
   <p id="keepIntro"></p><p class="item" id="keepNote" hidden></p>
   <a class="btn" id="folderLink" target="_blank" rel="noopener">Open the recordings</a>
@@ -138,6 +142,26 @@ li small{display:block;color:#2f7d4f;font-weight:600;font-size:17px}
   </ol>
   <div id="passArea"><h2 id="passHead"></h2><p id="passText"></p><button class="wide" id="passBtn"></button></div>
 </section>
+
+<section id="tree" hidden><p class="q" style="min-height:0;font-size:27px;margin-bottom:8px" id="treeHead"></p><button class="link" id="myTree" hidden>Back to my tree</button>
+  <p class="count" id="treeHelp">Tap a name to see or add family. Tap a plus to open up more of the tree.</p><div id="treeBody"></div></section>
+
+<section id="claim" hidden><p class="q" style="min-height:0">Which one is you?</p><div id="claimList"></div>
+  <h2>Not in the tree yet?</h2><form id="claimForm"><label>Your name<input id="cName" maxlength="80" required></label>
+  <div id="cLink"><label>I am the<select id="cRel"><option value="">Choose one</option><option value="child">son or daughter</option><option value="partner">husband, wife or partner</option><option value="sibling">brother or sister</option><option value="parent">parent</option></select></label><label>of<select id="cTo"></select></label></div>
+  <button class="primary" id="claimBtn">Add me</button></form></section>
+
+<section id="person" hidden><p class="q" style="min-height:0;margin-bottom:12px" id="pName"></p><div class="facts" id="pFacts"></div>
+  <button class="primary" id="pView"></button><h2>Add their</h2><div class="grid" id="pAdd"></div>
+  <button class="wide" id="pEdit">Fix their name or dates</button><button class="wide quiet" id="pBack">Back to the tree</button></section>
+
+<section id="kinForm" hidden><p class="q" style="min-height:0" id="kHead"></p><form id="kForm">
+  <label id="kPickBox">Already in the tree?<select id="kPick"></select></label>
+  <div id="kNew"><label>Name<input id="kName" maxlength="80" autocomplete="off"></label><label>Maiden name, if they have one<input id="kMaiden" maxlength="60" autocomplete="off"></label>
+  <div class="two"><label>Year born<input id="kBorn" maxlength="20" autocomplete="off"></label><label>Year died<input id="kDied" maxlength="20" autocomplete="off"></label></div><p>Leave blank anything you don't know. "About 1920" is fine.</p></div>
+  <label id="kOtherBox">Other parent<select id="kOther"></select></label>
+  <div id="kChecks"></div>
+  <button class="primary" id="kBtn">Save</button></form><button class="wide" id="kRemove">Remove from the tree</button><button class="wide quiet" id="kBack">Go back</button></section>
 
 <section id="listen" hidden><div class="tabs"><button id="byChapter">By chapter</button><button id="byYear">By year</button></div><p id="noStories">No stories yet. The first one will show up here.</p><div id="stories"></div></section>
 
@@ -611,7 +635,7 @@ const drop=id=>tx(['recs','chunks'],'readwrite',t=>{t.objectStore('recs').delete
   t.objectStore('chunks').index('rec').openCursor(id).onsuccess=e=>{const c=e.target.result;if(c){c.delete();c.continue()}}});
 
 /* ---------- screens ---------- */
-function show(id){for(const s of document.querySelectorAll('section'))s.hidden=s.id!==id;if(id==='login'||id==='code')$('title').textContent='Our Stories';const T={home:'Our Stories',me:'Our Stories',listen:'Our timeline',start:'Add a story',own:'Add a story',place:'Our Stories',family:'Family',keep:'Keeping it safe'};if(T[id])$('title').textContent=T[id];$('listBtn').hidden=!['ask','list','who','listen','family','keep','write','after','start','own'].includes(id);for(const a of document.querySelectorAll('#stories audio'))a.pause();document.querySelector('main').classList.toggle('big',id==='login'||id==='home');scrollTo(0,0)}
+function show(id){for(const s of document.querySelectorAll('section'))s.hidden=s.id!==id;if(id==='login'||id==='code')$('title').textContent='Our Stories';const T={home:'Our Stories',me:'Our Stories',listen:'Our timeline',tree:'Family tree',claim:'Family tree',person:'Family tree',kinForm:'Family tree',start:'Add a story',own:'Add a story',place:'Our Stories',family:'Family',safe:'Keeping it safe'};if(T[id])$('title').textContent=T[id];$('listBtn').hidden=!['ask','list','who','listen','family','safe','write','after','start','own','tree','claim','person','kinForm'].includes(id);for(const a of document.querySelectorAll('#stories audio'))a.pause();document.querySelector('main').classList.toggle('big',id==='login'||id==='home');scrollTo(0,0)}
 function say(t){$('msg').textContent=t||'';$('msg').hidden=!t}
 // Parents get the memoir questions. Everyone else gets questions about them.
 const myName=()=>(data.me&&data.me.name)||'Me';
@@ -676,7 +700,7 @@ $('placeForm').onsubmit=async e=>{e.preventDefault();const {g,then}=placing,year
   try{await putRec({id:'place|'+g.key,key:g.key,kind:'place',rev:crypto.randomUUID(),who:g.who,qid:g.qid||'',story:g.id,year,month,guess:!!year&&$('guess').checked,chapter:$('chapter').value,title:$('bookTitle').value.replace(/\s+/g,' ').trim(),status:'pending',updated:Date.now()});
     local=await allRecs();say('');flush();then()}catch(x){say("That didn't save. Please try again.")}};
 
-const home=()=>{say('');for(const i of ['goListen','goFamily','out'])$(i).hidden=!endpoint;$('goKeep').hidden=!data.keep;show('home')};
+const home=()=>{say('');for(const i of ['goListen','goFamily','goTree','out'])$(i).hidden=!endpoint;$('goKeep').hidden=!data.keep;show('home')};
 $('listBtn').onclick=home;$('goRec').onclick=start;$('goList').onclick=list;
 
 /* ---------- family and listening ---------- */
@@ -723,10 +747,90 @@ function keep(){const k=data.keep;if(!k)return home();const n=k.owner||'The pers
   $('passedNote').hidden=!k.passed;if(k.passed)$('passedNote').textContent=k.passed.by+' marked on '+new Date(k.passed.on).toLocaleDateString()+' that '+n+' has passed away. Start with step 1 below.';
   $('passHead').textContent=k.passed?'Marked by mistake?':'If '+n+' has passed away';
   $('passText').textContent=k.passed?'This takes the notice down and lets the other keepers know.':'This emails the other keepers and points them to these steps. Please call them first, so they hear it from you. Nothing is deleted or changed.';
-  $('passBtn').textContent=k.passed?'Take the notice down':n+' has passed away';show('keep')}
+  $('passBtn').textContent=k.passed?'Take the notice down':n+' has passed away';show('safe')}
 $('goKeep').onclick=()=>{keep();load()};
 $('passBtn').onclick=()=>{const on=!data.keep.passed;if(!confirm(on?'Email the other keepers that '+(data.keep.owner||'the owner')+' has passed away?':'Take the notice down and email the other keepers?'))return;
   submit('passBtn',{action:'passed',on},j=>{data.keep=j.keep;store.set('data',JSON.stringify(data));keep()})};
+/* ---------- family tree ---------- */
+let tree=null,focus=null,open=new Set(),person=null,kin=null;
+try{tree=JSON.parse(store.get('tree'))}catch(e){}
+const byId=id=>tree.people.find(x=>x.id===id);
+const uniq=l=>[...new Set(l)];
+function relatives(id){const x=byId(id),ps=tree.people;if(!x)return{parents:[],partners:[],kids:[],sibs:[]};
+  const parents=x.parents.filter(byId);
+  return{parents,partners:uniq([...x.partners.filter(byId),...ps.filter(o=>o.partners.includes(id)).map(o=>o.id)]),
+    kids:ps.filter(o=>o.parents.includes(id)).map(o=>o.id),sibs:ps.filter(o=>o.id!==id&&o.parents.some(q=>parents.includes(q))).map(o=>o.id)}}
+const around=id=>{const k=relatives(id);return uniq([...k.parents,...k.partners,...k.kids,...k.sibs])};
+// Starts with grandparents, parents, brothers and sisters, spouses, children, nieces and nephews. Each plus adds one person's close family.
+function visible(){const v=new Set([focus]),add=l=>l.forEach(i=>v.add(i)),f=relatives(focus),withPartners=l=>{add(l);l.forEach(i=>add(relatives(i).partners))};
+  withPartners(f.parents);f.parents.forEach(i=>add(relatives(i).parents));add(f.partners);withPartners(f.sibs);withPartners(f.kids);f.sibs.forEach(i=>withPartners(relatives(i).kids));
+  for(let more=true;more;){more=false;const n=v.size;for(const id of open)if(v.has(id)){const k=relatives(id);add(k.parents);add(k.partners);withPartners(k.sibs);withPartners(k.kids)}more=v.size>n}
+  return v}
+const first=n=>n.split(' ')[0];
+const names=l=>{const n=l.map(i=>first(byId(i).name));return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' and '+n[n.length-1]};
+const years=x=>x.born||x.died?(x.born||'?')+(x.died?' to '+x.died:''):'';
+function genName(g){const me=focus===tree.me;if(g===0)return me?'My generation':first(byId(focus).name)+"'s generation";
+  if(g===1)return 'Children, nieces and nephews';if(g===2)return 'Grandchildren';if(g>2)return 'Great-'.repeat(g-2)+'grandchildren';
+  if(g===-1)return 'Parents, aunts and uncles';return 'Great-'.repeat(-g-2).replace(/-G/g,'-g')+(g<-2?'grandparents':'Grandparents')}
+function drawTree(){const v=visible(),gen=new Map([[focus,0]]),queue=[focus];
+  while(queue.length){const id=queue.shift(),k=relatives(id),g=gen.get(id);for(const [l,d] of [[k.partners,0],[k.parents,-1],[k.sibs,0],[k.kids,1]])for(const o of l)if(v.has(o)&&!gen.has(o)){gen.set(o,g+d);queue.push(o)}}
+  const order=[...gen.keys()],out=[],place=new Map();
+  for(const g of uniq([...gen.values()]).sort((a,b)=>a-b)){const row=order.filter(i=>gen.get(i)===g),used=new Set(),boxes=new Map();
+    const shown=i=>byId(i).parents.filter(q=>gen.has(q)),rank=i=>Math.min(99999,...shown(i).map(q=>place.has(q)?place.get(q):99999));
+    row.sort((a,b)=>(shown(b).length>0)-(shown(a).length>0)||rank(a)-rank(b)||(parseInt(byId(a).born)||9999)-(parseInt(byId(b).born)||9999));
+    for(const i of row){if(used.has(i))continue;const unit=[i],q=[i];used.add(i);while(q.length)for(const o of relatives(q.shift()).partners)if(!used.has(o)&&gen.get(o)===g){used.add(o);unit.push(o);q.push(o)}
+      const both=g<0&&unit.filter(u=>shown(u).length).length>1,ps=shown(i),kids=order.filter(o=>gen.get(o)===g+1&&byId(o).parents.some(x=>unit.includes(x)));
+      const key=both||!ps.length?'u'+i:ps.slice().sort().join(),label=both?'':ps.length?'Children of '+names(ps):kids.length?'Parents of '+names(kids):'';
+      if(!boxes.has(key))boxes.set(key,{label,units:[]});boxes.get(key).units.push(unit)}
+    const s=el('div','','gen');s.append(el('h2',genName(g)));let n=0;
+    for(const b of boxes.values()){const d=el('div','','kin'),c=el('div','','couples');if(b.label)d.append(el('p',b.label));
+      for(const u of b.units){const w=el('div','','couple');for(const i of u){place.set(i,n++);w.append(chip(i,v))}c.append(w)}d.append(c);s.append(d)}
+    out.push(s)}
+  const mine=focus===tree.me;$('treeHead').textContent=mine?'My family':byId(focus).name+"'s family";$('myTree').hidden=mine||!byId(tree.me);$('treeBody').replaceChildren(...out)}
+function chip(id,v){const x=byId(id),w=el('span','','pn'),b=el('button',x.name),y=years(x);if(id===focus)w.classList.add('me');if(y)b.append(el('small',y));if(id===tree.me)b.append(el('small','Me'));
+  b.onclick=()=>showPerson(id);w.append(b);const hidden=around(id).filter(i=>!v.has(i)).length;
+  if(hidden||open.has(id)){w.classList.add('more');const p=el('button',open.has(id)&&!hidden?'\u2212':'+'+hidden,'plus');if(open.has(id)&&!hidden)p.classList.add('open');
+    p.setAttribute('aria-label',hidden?'Show '+hidden+' more of '+x.name+"'s family":'Hide '+x.name+"'s wider family");
+    p.onclick=()=>{hidden?open.add(id):open.delete(id);const y=scrollY,t=w.getBoundingClientRect().top;drawTree();const again=[...document.querySelectorAll('.pn')].find(n=>n.dataset.id===id);scrollTo(0,again?y+again.getBoundingClientRect().top-t:y)};w.append(p)}
+  w.dataset.id=id;return w}
+function openTree(){if(!tree)return;if(!byId(tree.me)){if(focus&&byId(focus)){drawTree();return show('tree')}return claim()}if(!focus||!byId(focus))focus=tree.me;drawTree();show('tree')}
+function gotTree(j){tree={people:j.people,me:j.me};store.set('tree',JSON.stringify(tree))}
+$('goTree').onclick=async()=>{say('');focus=null;if(tree)openTree();else status('Getting the family tree...');
+  try{const j=await api({action:'tree'});if(!j.ok)throw 0;const old=JSON.stringify(tree);gotTree(j);if(!$('home').hidden||(old!==JSON.stringify(tree)&&(!$('tree').hidden||!$('claim').hidden)))openTree()}
+  catch(e){if(!tree&&token)say("Couldn't get the family tree. Check your internet and try again.")}status('')};
+$('myTree').onclick=()=>{focus=tree.me;open.clear();openTree();scrollTo(0,0)};
+const options=(id,none,list)=>$(id).replaceChildren(new Option(none,''),...list.map(i=>{const x=byId(i),y=years(x);return new Option(x.name+(y?' ('+y+')':''),i)}));
+const everyone=()=>tree.people.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>x.id);
+function claim(){const free=everyone().filter(i=>!byId(i).taken&&!byId(i).died);
+  $('claimList').replaceChildren(...free.map(i=>{const x=byId(i),b=el('button',x.name,'wide'),y=years(x);if(y)b.append(' ('+y+')');b.onclick=()=>treeSave(null,{action:'treeMe',id:i});return b}));
+  if(!free.length)$('claimList').append(el('p',tree.people.length?'Everyone in the tree has been matched to someone already.':'The tree is empty. Start it with yourself, then add your family.'));
+  $('cName').value=(data.me&&data.me.name)||'';$('cLink').hidden=!tree.people.length;$('cRel').required=$('cTo').required=!!tree.people.length;options('cTo','Choose a person',everyone());show('claim')}
+function treeSave(btn,o,then){submit(btn||'claimBtn',o,j=>{gotTree(j);if(then)then(j);else{focus=tree.me;openTree()}})}
+$('claimForm').onsubmit=e=>{e.preventDefault();treeSave('claimBtn',{action:'treeAdd',self:true,name:$('cName').value,rel:$('cRel').value,to:$('cTo').value,also:[]})};
+function showPerson(id){person=id;const x=byId(id),k=relatives(id);$('pName').textContent=x.name;const out=[];
+  if(x.maiden)out.push(el('p','Born '+x.maiden));if(years(x))out.push(el('p',(x.born?'Born '+x.born:'')+(x.born&&x.died?', ':'')+(x.died?'Died '+x.died:'')));
+  for(const [t,l] of [['Parents',k.parents],['Married to or partner of',k.partners],['Brothers and sisters',k.sibs],['Children',k.kids]])if(l.length){const d=el('p',t+': ');for(const i of l){const b=el('button',byId(i).name,'link');b.type='button';b.onclick=()=>showPerson(i);d.append(b)}out.push(d)}
+  $('pFacts').replaceChildren(...out);$('pView').textContent=id===tree.me?'See my tree':'See the tree from '+first(x.name)+"'s side";
+  $('pAdd').replaceChildren(...[['parent','Parent'],['partner','Spouse or partner'],['sibling','Brother or sister'],['child','Child']].map(([r,t])=>{const b=el('button',t);b.disabled=r==='parent'&&k.parents.length>1;b.onclick=()=>addKin(r);return b}));
+  $('pEdit').hidden=!x.mine;say('');show('person')}
+$('pView').onclick=()=>{focus=person;open.clear();openTree()};$('pBack').onclick=()=>openTree();
+function check(value,text){const l=el('label','','check'),c=el('input');c.type='checkbox';c.checked=true;c.value=value;l.append(c,text);return l}
+function addKin(rel){const x=byId(person),k=relatives(person);kin={rel};$('kHead').textContent='Add '+first(x.name)+"'s "+{parent:'parent',partner:'spouse or partner',sibling:'brother or sister',child:'child'}[rel];
+  for(const i of ['kName','kMaiden','kBorn','kDied'])$(i).value='';
+  $('kPickBox').hidden=false;options('kPick','No, someone new',everyone().filter(i=>i!==person&&!around(person).includes(i)));$('kNew').hidden=false;
+  $('kOtherBox').hidden=rel!=='child';if(rel==='child'){options('kOther','Not in the tree, or not sure',k.partners);if(k.partners.length===1)$('kOther').value=k.partners[0]}
+  const c=[];if(rel==='parent'){for(const i of k.parents)c.push(check('partner:'+i,'Married to or partner of '+byId(i).name));for(const i of k.sibs)if(relatives(i).parents.length===1)c.push(check('parent:'+i,'Also the parent of '+byId(i).name))}
+  if(rel==='partner')for(const i of k.kids)if(relatives(i).parents.length===1)c.push(check('parent:'+i,'Also the parent of '+byId(i).name));
+  $('kChecks').replaceChildren(...c);$('kRemove').hidden=true;say('');show('kinForm')}
+$('kPick').onchange=()=>{$('kNew').hidden=!!$('kPick').value};
+$('pEdit').onclick=()=>{const x=byId(person);kin={edit:true};$('kHead').textContent='Fix '+x.name;$('kPick').value='';$('kPickBox').hidden=$('kOtherBox').hidden=true;$('kNew').hidden=false;$('kChecks').replaceChildren();
+  $('kName').value=x.name;$('kMaiden').value=x.maiden;$('kBorn').value=x.born;$('kDied').value=x.died;$('kRemove').hidden=false;say('');show('kinForm')};
+$('kBack').onclick=()=>showPerson(person);
+$('kForm').onsubmit=e=>{e.preventDefault();const pick=kin.edit?'':$('kPick').value;if(!pick&&!$('kName').value.trim())return say('Please type their name.');
+  const o={name:$('kName').value,maiden:$('kMaiden').value,born:$('kBorn').value,died:$('kDied').value};
+  if(kin.edit)return treeSave('kBtn',{action:'treeEdit',id:person,...o},()=>showPerson(person));
+  treeSave('kBtn',{action:'treeAdd',...o,existing:pick,rel:kin.rel,to:person,other:kin.rel==='child'?$('kOther').value:'',also:[...$('kChecks').querySelectorAll('input:checked')].map(c=>c.value)},j=>{open.add(person);if(!byId(focus))focus=person;openTree();say((pick?byId(pick).name:o.name.trim())+' is in the tree.')})};
+$('kRemove').onclick=()=>{if(confirm('Remove '+byId(person).name+' from the tree? Their family stays, but the lines through them will be gone.'))treeSave('kRemove',{action:'treeRemove',id:person},()=>{if(focus===person)focus=null;openTree()})};
 $('goListen').onclick=()=>{stories();show('listen');load()};
 
 /* ---------- sign in ---------- */
@@ -734,12 +838,12 @@ let ticket='';
 async function api(o){const res=await fetch(endpoint,{method:'POST',body:JSON.stringify(Object.assign({token},o))});const j=await res.json();
   if(j.error==='signin'){token='';store.set('token','');gate()}return j}
 function gate(){if(!cur&&$('write').hidden&&$('login').hidden&&$('code').hidden)show('login')}
-const NO={match:"That email and password don't match. Check both and try again.",locked:'Too many tries. Wait an hour, then try again.',code:"That code isn't right, or it's more than 10 minutes old.",setup:'The family password has not been set yet.',exists:'That email is already on the family list.',email:"That doesn't look like an email address.",limit:'That is a lot of new people for one day. Try again tomorrow.',fields:'Please fill in every box.'};
+const NO={match:"That email and password don't match. Check both and try again.",locked:'Too many tries. Wait an hour, then try again.',code:"That code isn't right, or it's more than 10 minutes old.",setup:'The family password has not been set yet.',exists:'That email is already on the family list.',email:"That doesn't look like an email address.",limit:'That is a lot of new people for one day. Try again tomorrow.',fields:'Please fill in every box.',parents:'They already have two parents in the tree.',noparents:'Add one of their parents first, so the tree knows who they share.',taken:'Someone else has already said that is them.',loop:"That can't be right: it would make someone their own ancestor.",gone:'That person is no longer in the tree.',notyours:'Only the person who added them, or a keeper, can change that.'};
 async function submit(btn,o,ok){say('');$(btn).disabled=true;try{const j=await api(o);if(j.ok)ok(j);else say(NO[j.error]||'Something went wrong. Please try again.')}catch(e){say("Couldn't connect. Check your internet and try again.")}$(btn).disabled=false}
 $('loginForm').onsubmit=e=>{e.preventDefault();submit('loginBtn',{action:'login',email:$('email').value,password:$('pw').value},j=>{ticket=j.ticket;$('pw').value='';$('otp').value='';show('code');$('otp').focus()})};
 $('codeForm').onsubmit=e=>{e.preventDefault();submit('codeBtn',{action:'verify',ticket,code:$('otp').value.trim()},async j=>{token=j.token;store.set('token',token);await load();flush();if(!$('code').hidden)home()})};
 $('again').onclick=()=>{say('');show('login')};
-$('out').onclick=()=>{api({action:'signout'}).catch(()=>{});token='';store.set('token','');store.set('data','');data.keep=null;data.me=null;who='';store.set('teller','');show('login')};
+$('out').onclick=()=>{api({action:'signout'}).catch(()=>{});token='';store.set('token','');store.set('data','');store.set('tree','');tree=null;focus=null;open.clear();data.keep=null;data.me=null;who='';store.set('teller','');show('login')};
 
 /* ---------- recording ---------- */
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -821,7 +925,7 @@ async function load(){if(!endpoint||!token)return;try{const j=await api({action:
   if(cur)return;if(!data.me||!data.me.relation){rels();return show('me')}
   const fresh=had!==JSON.stringify([data.stories,data.members,data.keep]);
   if(!$('code').hidden)home();else if(!$('listen').hidden){if(fresh)stories()}else if(!$('family').hidden){if(fresh)members()}
-  else if(!$('keep').hidden){if(fresh)keep()}else if(!$('home').hidden)$('goKeep').hidden=!data.keep;
+  else if(!$('safe').hidden){if(fresh)keep()}else if(!$('home').hidden)$('goKeep').hidden=!data.keep;
 }catch(e){}}
 if(endpoint&&!token)show('login');else home();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
