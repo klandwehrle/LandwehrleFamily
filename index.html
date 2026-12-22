@@ -58,6 +58,9 @@ li small{display:block;color:#2f7d4f;font-weight:600;font-size:17px}
 #aboutList button{min-height:44px;padding:6px 14px;margin:0 8px 10px 0;font-size:18px}#pStories .item{margin-top:10px}
 h1,h2,.gen>h2,#stories h2,#items h2,.head{font-family:Serkan,"Uncial Antiqua",Georgia,serif;font-weight:400}h1{line-height:1.15;overflow-wrap:anywhere}.big h1{font-size:34px}
 .item button.erase{display:block;color:#a3221b;margin-top:0}
+.pics{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pics:empty{display:none}.item .pics button,.pics button{padding:0;margin:0;width:92px;height:92px;min-height:0;overflow:hidden;border-radius:10px}.pics img{width:100%;height:100%;object-fit:cover;display:block}
+.face:empty{display:none}.face img{display:block;width:64px;height:64px;border-radius:50%;object-fit:cover;margin:0 auto 6px}#pFace .face img,#pFace img{width:150px;height:150px;margin:0 0 14px}
+dialog{border:0;border-radius:14px;padding:16px;width:min(720px,94vw);max-height:94vh;overflow:auto;color:var(--ink);background:var(--card)}dialog::backdrop{background:rgba(15,22,30,.8)}#bigPic{display:block;max-width:100%;max-height:62vh;margin:0 auto 12px;border-radius:8px;background:#eef2f5}#picCap{margin:0 0 6px;text-align:center}#picCap:empty{display:none}
 #status{text-align:center;color:var(--soft);margin-top:28px}
 </style>
 </head>
@@ -91,7 +94,7 @@ h1,h2,.gen>h2,#stories h2,#items h2,.head{font-family:Serkan,"Uncial Antiqua",Ge
   <label>Chapter<select id="chapter"></select></label>
   <div id="aboutBox"><label>Who is in this story?<select id="aboutPick"></select></label><div id="aboutList"></div></div>
   <label>Title for the book, if you'd like one<input id="bookTitle" maxlength="120" autocomplete="off"></label>
-  <button class="primary">Save</button></form><button class="wide" id="skipPlace">Skip for now</button></section>
+  <button class="primary">Save</button></form><button class="wide" id="placePics">Add photos to this story</button><div id="placeThumbs"></div><button class="wide" id="skipPlace">Skip for now</button></section>
 
 <section id="ask" hidden>
   <p class="count" id="count"></p><p class="q" id="q"></p>
@@ -164,8 +167,8 @@ h1,h2,.gen>h2,#stories h2,#items h2,.head{font-family:Serkan,"Uncial Antiqua",Ge
   <div id="cLink"><label>I am the<select id="cRel"><option value="">Choose one</option><option value="child">son or daughter</option><option value="partner">husband, wife or partner</option><option value="sibling">brother or sister</option><option value="parent">parent</option></select></label><label>of<select id="cTo"></select></label></div>
   <button class="primary" id="claimBtn">Add me</button></form></section>
 
-<section id="person" hidden><p class="q head" style="min-height:0;margin-bottom:12px" id="pName"></p><div class="facts" id="pFacts"></div>
-  <button class="primary" id="pTell"></button><div id="pStories"></div>
+<section id="person" hidden><p class="q head" style="min-height:0;margin-bottom:12px" id="pName"></p><div id="pFace"></div><div class="facts" id="pFacts"></div>
+  <button class="primary" id="pTell"></button><button class="wide" id="pPhoto">Add photos</button><div id="pPics"></div><div id="pStories"></div>
   <button class="wide" id="pView"></button><h2>Add their</h2><div class="grid" id="pAdd"></div>
   <button class="wide" id="pEdit">Fix their name or dates</button><button class="wide quiet" id="pBack">Back to the tree</button></section>
 
@@ -185,6 +188,12 @@ h1,h2,.gen>h2,#stories h2,#items h2,.head{font-family:Serkan,"Uncial Antiqua",Ge
   <label><span class="rel"></span><select id="newRel" required></select></label>
   <p>They'll get an email with the link. You'll need to give them the family password yourself.</p>
   <button class="primary" id="addBtn">Add to the family</button></form></section>
+<input type="file" id="picFile" accept="image/*" multiple hidden>
+<dialog id="viewer" aria-label="Photo"><img id="bigPic" alt=""><p id="picCap"></p><p class="note" id="picMsg" role="status"></p>
+  <a class="btn" id="picSave" hidden>Save a copy</a>
+  <form id="capForm" hidden><label style="margin-top:14px">Caption<input id="capText" maxlength="250" autocomplete="off" placeholder="Who, where and when"></label><button class="wide" id="capBtn">Save caption</button></form>
+  <button class="wide" id="picMain" hidden>Use as their main picture</button><button class="wide erase" id="picDel" hidden>Remove this photo</button>
+  <button class="primary" style="margin-top:12px" id="picClose">Close</button></dialog>
 <p id="status" aria-live="polite"></p>
 </main>
 <script>
@@ -708,7 +717,7 @@ function drawAbout(){const on=placing.people;$('aboutBox').hidden=!tree||!tree.p
   options('aboutPick',on.length?'Add someone else':'Choose from the family tree',everyone().filter(i=>!on.includes(i)));
   $('aboutList').replaceChildren(...on.filter(byId).map(i=>{const b=el('button',byId(i).name+' \u00d7');b.type='button';b.setAttribute('aria-label','Take '+byId(i).name+' off this story');b.onclick=()=>{placing.people=on.filter(x=>x!==i);drawAbout()};return b}))}
 $('aboutPick').onchange=()=>{if($('aboutPick').value)placing.people=[...placing.people,$('aboutPick').value];drawAbout()};
-function place(g,then){placing={g,then,people:(g.people||[]).slice()};drawAbout();
+function place(g,then){placing={g,then,people:(g.people||[]).slice()};drawAbout();$('placePics').hidden=!endpoint;$('placeThumbs').replaceChildren(gallery('story',g.key));fillPics();
   if(!$('month').options.length)$('month').append(new Option('Not sure',''),...MONTHS.map((m,i)=>new Option(m,i+1)));
   $('chapter').replaceChildren(new Option('Not sure yet',''),...[...new Set([...data.chapters,...(g.chapter?[g.chapter]:[])])].map(c=>new Option(c,c)));
   $('month').value=g.month||'';$('year').value=g.year||'';$('guess').checked=!!g.guess;$('chapter').value=g.chapter||'';$('bookTitle').value=g.title||'';say('');show('place')}
@@ -743,12 +752,13 @@ function stories(){
   for(const g of all){const k=view==='year'?(g.year?Math.floor(g.year/10)*10+'s':'No date yet'):g.chapter||'Not in a chapter yet';if(!parts.has(k))parts.set(k,[]);parts.get(k).push(g)}
   $('noStories').hidden=!!all.length;const out=[];
   for(const [name,list] of parts){out.push(el('h2',name));if(!list.length){out.push(el('p','No stories yet','none'));continue}const line=el('div','','line');line.append(...list.map(card));out.push(line)}
-  $('stories').replaceChildren(...out)}
+  $('stories').replaceChildren(...out);fillPics()}
 function card(g){const box=el('article','','item');box.append(el('small',dated(g),'when'),el('h3',g.title||g.question),el('small','Told by '+g.who));
+  box.append(gallery('story',g.key));
   for(const s of g.parts.filter(x=>x.text))box.append(words(s));
   for(const s of g.parts.filter(x=>x.kind!=='text'))box.append(s.waiting?el('p','A recording is waiting to send.','none'):player(s));
   const about=tree?g.people.filter(byId):[];if(about.length){const d=el('p','About ');d.style.margin='10px 0 0';for(const i of about){const b=el('button',byId(i).name,'link');b.onclick=()=>showPerson(i);d.append(b)}box.append(d)}
-  const b=el('button',g.year?'Change date, chapter or people':'Add a date, chapter or people','quiet');b.onclick=()=>place(g,()=>$('goListen').onclick());if(g.can)box.append(b);
+  const b=el('button',g.year?'Change date, chapter or people':'Add a date, chapter or people','quiet');b.onclick=()=>place(g,()=>$('goListen').onclick());if(g.can){box.append(b);if(endpoint&&!g.parts.every(s=>s.waiting)){const a=el('button','Add photos','quiet');a.onclick=()=>addPhotos('story',g.key,a);box.append(a)}}
   if(data.keep&&!g.parts.some(s=>s.waiting)){const many=g.parts.length>1;
     if(many)for(const s of g.parts)box.append(eraser([s],s.kind==='text'?'Delete only the writing':'Delete only the recording ('+fmt(s.seconds)+')'));
     box.append(eraser(g.parts,many?'Delete the whole story':'Delete this story'))}
@@ -819,8 +829,8 @@ function drawTree(){told=new Map();for(const g of groups())for(const i of g.peop
     for(const b of boxes.values()){const d=el('div','','kin'),c=el('div','','couples');if(b.label)d.append(el('p',b.label));
       for(const u of b.units){const w=el('div','','couple');for(const i of u){place.set(i,n++);w.append(chip(i,v))}c.append(w)}d.append(c);s.append(d)}
     out.push(s)}
-  const mine=focus===tree.me;$('treeHead').textContent=mine?'My family':byId(focus).name+"'s family";$('myTree').hidden=mine||!byId(tree.me);$('treeBody').replaceChildren(...out)}
-function chip(id,v){const x=byId(id),w=el('span','','pn'),b=el('button',x.name),y=years(x);if(id===focus)w.classList.add('me');if(y)b.append(el('small',y));if(id===tree.me)b.append(el('small','Me'));const n=told.get(id);if(n)b.append(el('small',n+(n===1?' story':' stories')));
+  const mine=focus===tree.me;$('treeHead').textContent=mine?'My family':byId(focus).name+"'s family";$('myTree').hidden=mine||!byId(tree.me);$('treeBody').replaceChildren(...out);fillPics()}
+function chip(id,v){const x=byId(id),w=el('span','','pn'),b=el('button'),y=years(x);b.append(face(id),x.name);if(id===focus)w.classList.add('me');if(y)b.append(el('small',y));if(id===tree.me)b.append(el('small','Me'));const n=told.get(id);if(n)b.append(el('small',n+(n===1?' story':' stories')));
   b.onclick=()=>showPerson(id);w.append(b);const hidden=around(id).filter(i=>!v.has(i)).length;
   if(hidden||open.has(id)){w.classList.add('more');const p=el('button',open.has(id)&&!hidden?'\u2212':'+'+hidden,'plus');if(open.has(id)&&!hidden)p.classList.add('open');
     p.setAttribute('aria-label',hidden?'Show '+hidden+' more of '+x.name+"'s family":'Hide '+x.name+"'s wider family");
@@ -847,11 +857,11 @@ function showPerson(id){person=id;const x=byId(id),k=relatives(id);$('pName').te
   $('pFacts').replaceChildren(...out);$('pTell').textContent='Tell a story about '+first(x.name);
   const all=groups(),about=all.filter(g=>g.people.includes(id)),told=x.teller?all.filter(g=>g.who===x.teller&&!about.includes(g)):[],sec=[];
   for(const [t,l] of [['Stories about '+first(x.name),about],['Stories told by '+first(x.name),told]])if(l.length)sec.push(el('h2',t),...l.sort((a,b)=>(a.year||9999)-(b.year||9999)).map(card));
-  $('pStories').replaceChildren(...sec);$('pView').textContent=id===tree.me?'See my tree':'See the tree from '+first(x.name)+"'s side";
+  $('pStories').replaceChildren(...sec);$('pFace').replaceChildren(face(id));$('pPics').replaceChildren(gallery('person',id));fillPics();$('pView').textContent=id===tree.me?'See my tree':'See the tree from '+first(x.name)+"'s side";
   $('pAdd').replaceChildren(...[['parent','Parent'],['partner','Spouse or partner'],['sibling','Brother or sister'],['child','Child']].map(([r,t])=>{const b=el('button',t);b.disabled=r==='parent'&&k.parents.length>1;b.onclick=()=>addKin(r);return b}));
   $('pEdit').hidden=!x.mine;say('');show('person')}
 $('pTell').onclick=()=>{if(!tellers().includes(who))who=myName();ownPeople=[person];$('ownTitle').value='';say('');show('own');$('ownTitle').focus()};
-$('pView').onclick=()=>{focus=person;open.clear();openTree()};$('pBack').onclick=()=>openTree();
+$('pView').onclick=()=>{focus=person;open.clear();openTree()};$('pBack').onclick=()=>{say('');openTree()};
 function check(value,text){const l=el('label','','check'),c=el('input');c.type='checkbox';c.checked=true;c.value=value;l.append(c,text);return l}
 function addKin(rel){const x=byId(person),k=relatives(person);kin={rel};$('kHead').textContent='Add '+first(x.name)+"'s "+{parent:'parent',partner:'spouse or partner',sibling:'brother or sister',child:'child'}[rel];
   for(const i of ['kName','kMaiden','kBorn','kDied'])$(i).value='';
@@ -875,13 +885,13 @@ $('goListen').onclick=()=>{stories();show('listen');load()};
 let ticket='';
 async function api(o){const res=await fetch(endpoint,{method:'POST',body:JSON.stringify(Object.assign({token},o))});const j=await res.json();
   if(j.error==='signin'){token='';store.set('token','');gate()}return j}
-function gate(){if(!cur&&$('write').hidden&&$('login').hidden&&$('code').hidden)show('login')}
-const NO={match:"That email and password don't match. Check both and try again.",locked:'Too many tries. Wait an hour, then try again.',code:"That code isn't right, or it's more than 10 minutes old.",setup:'The family password has not been set yet.',exists:'That email is already on the family list.',email:"That doesn't look like an email address.",limit:'That is a lot of new people for one day. Try again tomorrow.',fields:'Please fill in every box.',parents:'They already have two parents in the tree.',noparents:'Add one of their parents first, so the tree knows who they share.',taken:'Someone else has already said that is them.',loop:"That can't be right: it would make someone their own ancestor.",gone:'That person is no longer in the tree.',notyours:'Only the person who added this, or a keeper, can change it.',keeper:'Only a keeper can do that.'};
+function gate(){if($('viewer').open)$('viewer').close();if(!cur&&$('write').hidden&&$('login').hidden&&$('code').hidden)show('login')}
+const NO={match:"That email and password don't match. Check both and try again.",locked:'Too many tries. Wait an hour, then try again.',code:"That code isn't right, or it's more than 10 minutes old.",setup:'The family password has not been set yet.',exists:'That email is already on the family list.',email:"That doesn't look like an email address.",limit:'That is a lot of new people for one day. Try again tomorrow.',fields:'Please fill in every box.',parents:'They already have two parents in the tree.',noparents:'Add one of their parents first, so the tree knows who they share.',picture:"That picture couldn't be added. Try a different copy of it.",missing:'That is no longer here. Go back to the menu and open it again.',taken:'Someone else has already said that is them.',loop:"That can't be right: it would make someone their own ancestor.",gone:'That person is no longer in the tree.',notyours:'Only the person who added this, or a keeper, can change it.',keeper:'Only a keeper can do that.'};
 async function submit(btn,o,ok){say('');$(btn).disabled=true;try{const j=await api(o);if(j.ok)ok(j);else say(NO[j.error]||'Something went wrong. Please try again.')}catch(e){say("Couldn't connect. Check your internet and try again.")}$(btn).disabled=false}
 $('loginForm').onsubmit=e=>{e.preventDefault();submit('loginBtn',{action:'login',email:$('email').value,password:$('pw').value},j=>{ticket=j.ticket;$('pw').value='';$('otp').value='';show('code');$('otp').focus()})};
-$('codeForm').onsubmit=e=>{e.preventDefault();submit('codeBtn',{action:'verify',ticket,code:$('otp').value.trim()},async j=>{token=j.token;store.set('token',token);await load();flush();freshTree();if(!$('code').hidden)home()})};
+$('codeForm').onsubmit=e=>{e.preventDefault();submit('codeBtn',{action:'verify',ticket,code:$('otp').value.trim()},async j=>{token=j.token;store.set('token',token);await load();flush();freshTree();freshPhotos();if(!$('code').hidden)home()})};
 $('again').onclick=()=>{say('');show('login')};
-$('out').onclick=()=>{api({action:'signout'}).catch(()=>{});token='';store.set('token','');store.set('data','');store.set('tree','');tree=null;focus=null;open.clear();data.keep=null;data.me=null;who='';store.set('teller','');show('login')};
+$('out').onclick=()=>{api({action:'signout'}).catch(()=>{});token='';store.set('token','');store.set('data','');store.set('tree','');tree=null;photos=[];focus=null;open.clear();data.keep=null;data.me=null;who='';store.set('teller','');show('login')};
 
 /* ---------- recording ---------- */
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -932,6 +942,42 @@ $('keep').onclick=async()=>{const c=cur;if(!c)return;c.r.status='pending';try{aw
 $('redo').onclick=async()=>{if(!cur||!confirm('Erase this recording and start over?'))return;const id=cur.r.id;closeReview();await drop(id);say('');ask()};
 addEventListener('beforeunload',e=>{if(cur){e.preventDefault();e.returnValue=''}});
 
+/* ---------- photos ---------- */
+let photos=[],adding=null,shown=null;
+const jpg=t=>'data:image/jpeg;base64,'+t;
+const gallery=(kind,target)=>{const d=el('div','','pics');d.dataset.kind=kind;d.dataset.target=target;return d};
+const faceOf=id=>{const l=photos.filter(x=>x.kind==='person'&&x.target===id);return l.find(x=>x.main)||l[0]};
+const face=id=>{const s=el('span','','face');s.dataset.target=id;return s};
+function fillPics(){for(const d of document.querySelectorAll('.pics'))d.replaceChildren(...photos.filter(x=>x.kind===d.dataset.kind&&x.target===d.dataset.target).map(x=>{const b=el('button'),i=el('img');b.type='button';i.src=jpg(x.thumb);i.alt=x.caption||'Photo';b.onclick=()=>view1(x.id);b.append(i);return b}));
+  for(const s of document.querySelectorAll('.face')){const x=faceOf(s.dataset.target);s.replaceChildren();if(x){const i=el('img');i.src=jpg(x.thumb);i.alt='';s.append(i)}}}
+async function freshPhotos(){if(!endpoint||!token)return;try{const j=await api({action:'photos'});if(j.ok){photos=j.photos;fillPics()}}catch(e){}}
+async function view1(id){const x=photos.find(o=>o.id===id);if(!x)return;shown=x;const v=$('viewer'),person=x.kind==='person'&&tree&&byId(x.target);
+  $('bigPic').src=jpg(x.thumb);$('bigPic').alt=x.caption||'Photo';$('picCap').textContent=x.caption;$('picMsg').textContent='Getting the full picture...';$('picSave').hidden=true;
+  $('capForm').hidden=$('picDel').hidden=!x.mine;$('capText').value=x.caption;$('picMain').hidden=!(person&&person.mine&&faceOf(x.target)!==x);if(!v.open)v.showModal();
+  try{const j=await api({action:'photo',id});if(!j.ok)throw 0;if(shown!==x)return;$('bigPic').src=$('picSave').href=URL.createObjectURL(new Blob([Uint8Array.from(atob(j.image),c=>c.charCodeAt(0))],{type:'image/jpeg'}));$('picSave').download=j.name;$('picSave').hidden=false;$('picMsg').textContent=''}
+  catch(e){if(shown===x)$('picMsg').textContent="Couldn't get the full picture. This is a small copy."}}
+$('picClose').onclick=()=>$('viewer').close();$('viewer').onclose=()=>{shown=null;if($('bigPic').src.startsWith('blob:'))URL.revokeObjectURL($('bigPic').src)};
+async function picDo(o,after){$('picMsg').textContent='Saving...';try{const j=await api({...o,id:shown.id});if(!j.ok){$('picMsg').textContent=NO[j.error]||'Something went wrong. Please try again.';return}photos=j.photos;fillPics();$('picMsg').textContent='Saved.';after&&after()}catch(e){$('picMsg').textContent="Couldn't connect. Please try again."}}
+$('capForm').onsubmit=e=>{e.preventDefault();const c=$('capText').value.trim();picDo({action:'photoEdit',caption:c},()=>{$('picCap').textContent=c})};
+$('picMain').onclick=()=>picDo({action:'photoMain'},()=>{$('picMain').hidden=true});
+$('picDel').onclick=()=>{if(confirm('Remove this photo? It stays in the Google Drive trash for 30 days.'))picDo({action:'photoRemove'},()=>$('viewer').close())};
+function addPhotos(kind,target,btn){adding={kind,target,btn};$('picFile').click()}
+$('placePics').onclick=()=>addPhotos('story',placing.g.key,$('placePics'));$('pPhoto').onclick=()=>addPhotos('person',person,$('pPhoto'));
+// Shrinks a picture to fit, which also leaves out hidden details such as where it was taken.
+function shrink(img,most,quality){const s=Math.min(1,most/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*s));c.height=Math.max(1,Math.round(img.naturalHeight*s));
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',quality).split(',')[1]}
+const unsent=key=>local.some(x=>x.kind!=='place'&&x.status==='pending'&&keyOf(x)===key);
+$('picFile').onchange=async()=>{const files=[...$('picFile').files],{kind,target,btn}=adding||{};$('picFile').value='';if(!files.length||!btn)return;
+  const label=btn.textContent;let ok=0,why='';btn.disabled=true;say('');
+  if(kind==='story'&&unsent(target)){btn.textContent='Sending the story first...';flush();for(let i=0;i<120&&(sending||unsent(target));i++){await new Promise(r=>setTimeout(r,500));if(!sending&&unsent(target))break}}
+  if(kind==='story'&&unsent(target))why="The story has to send before photos can go with it. It's safe on this phone. Add the photos from the timeline later.";
+  else for(const [n,f] of files.entries()){btn.textContent='Adding '+(n+1)+' of '+files.length+'...';const u=URL.createObjectURL(f);
+    try{const img=new Image();img.src=u;await img.decode().catch(()=>{throw 'type'});let thumb=shrink(img,220,.65);if(thumb.length>44000)thumb=shrink(img,160,.5);
+      const j=await api({action:'photoAdd',id:'ph-'+crypto.randomUUID(),kind,target,image:shrink(img,2400,.86),thumb});if(!j.ok){why=NO[j.error]||'Something went wrong. Please try again.';break}photos=j.photos;ok++;fillPics()}
+    catch(e){if(e==='type')why="One of those couldn't be opened here. Try a JPEG or PNG, or add it from your iPhone.";else{why="Couldn't connect, so not every photo was added. Please try again.";break}}
+    finally{URL.revokeObjectURL(u)}}
+  btn.disabled=false;btn.textContent=label;say(why||(ok===1?'Photo added.':ok+' photos added.'))};
+
 /* ---------- a recording that already exists, such as a clip or a voice memo ---------- */
 const KINDS={m4a:'audio/mp4',mp4:'audio/mp4',aac:'audio/mp4',mp3:'audio/mpeg',wav:'audio/wav',webm:'audio/webm',ogg:'audio/ogg'};
 $('fileBtn').onclick=()=>$('file').click();
@@ -978,7 +1024,7 @@ async function load(){if(!endpoint||!token)return;try{const j=await api({action:
 }catch(e){}}
 if(endpoint&&!token)show('login');else home();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-load().then(flush).then(freshTree);addEventListener('online',flush);setInterval(flush,30000);
+load().then(flush).then(()=>{freshTree();freshPhotos()});addEventListener('online',flush);setInterval(flush,30000);
 </script>
 </body>
 </html>
