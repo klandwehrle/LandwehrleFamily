@@ -53,6 +53,7 @@ li small{display:block;color:#2f7d4f;font-weight:600;font-size:17px}
 .facts p{margin:0 0 8px}.link{border:0;background:none;padding:4px 0;min-height:44px;text-decoration:underline;margin-right:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 #aboutList button{min-height:44px;padding:6px 14px;margin:0 8px 10px 0;font-size:18px}#pStories .item{margin-top:10px}
 h1,h2,.gen>h2,#stories h2,#items h2,.head{font-family:Serkan,"Uncial Antiqua",Georgia,serif;font-weight:400}h1{line-height:1.15;overflow-wrap:anywhere}.big h1{font-size:34px}
+.item button.erase{display:block;color:#a3221b;margin-top:0}
 #status{text-align:center;color:var(--soft);margin-top:28px}
 </style>
 </head>
@@ -690,12 +691,13 @@ $('clip').onclick=()=>$('rec').click();$('noClip').onclick=()=>onward();
 /* ---------- when it happened, and which chapter ---------- */
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 let placing=null;
-const allStories=()=>{const wait=local.filter(x=>x.kind!=='place'&&x.status==='pending').map(x=>({...x,mine:x.kind==='text',kind:x.kind||'audio',waiting:true,when:Date.parse(x.started)}));
+const allStories=()=>{const wait=local.filter(x=>x.kind!=='place'&&x.status==='pending').map(x=>({...x,mine:true,kind:x.kind||'audio',waiting:true,when:Date.parse(x.started)}));
   return wait.concat(data.stories.filter(s=>!wait.some(x=>x.id===s.id)))};
 const keyOf=s=>s.qid?s.who+'|'+s.qid:s.id;
 // What was written and what was recorded for the same question are one story.
 function groups(){const m=new Map();for(const s of allStories()){const k=keyOf(s);if(!m.has(k))m.set(k,{key:k,who:s.who,qid:s.qid,id:s.id,question:s.question,when:s.when,parts:[],year:0,month:0,guess:false,chapter:'',title:'',people:[]});
     const g=m.get(k);g.parts.push(s);if(s.year&&!g.year){g.year=s.year;g.month=s.month;g.guess=s.guess}g.chapter=g.chapter||s.chapter||'';g.title=g.title||s.title||'';if(!g.people.length)g.people=s.people||[]}
+  for(const g of m.values())g.can=g.parts[g.parts.length-1].mine; // the first part decides whose story it is
   for(const x of local)if(x.kind==='place'&&m.has(x.key))Object.assign(m.get(x.key),{year:x.year,month:x.month,guess:x.guess,chapter:x.chapter,title:x.title,people:x.people||[]});
   return [...m.values()]}
 function drawAbout(){const on=placing.people;$('aboutBox').hidden=!tree||!tree.people.length;if($('aboutBox').hidden)return;
@@ -706,7 +708,7 @@ function place(g,then){placing={g,then,people:(g.people||[]).slice()};drawAbout(
   if(!$('month').options.length)$('month').append(new Option('Not sure',''),...MONTHS.map((m,i)=>new Option(m,i+1)));
   $('chapter').replaceChildren(new Option('Not sure yet',''),...[...new Set([...data.chapters,...(g.chapter?[g.chapter]:[])])].map(c=>new Option(c,c)));
   $('month').value=g.month||'';$('year').value=g.year||'';$('guess').checked=!!g.guess;$('chapter').value=g.chapter||'';$('bookTitle').value=g.title||'';say('');show('place')}
-function placeOr(s,then){const g=groups().find(x=>x.key===keyOf(s));if(!g||g.year)then();else place(g,then)}
+function placeOr(s,then){const g=groups().find(x=>x.key===keyOf(s));if(!g||g.year||!g.can)then();else place(g,then)}
 $('skipPlace').onclick=()=>{say('');placing.then()};
 $('placeForm').onsubmit=async e=>{e.preventDefault();const {g,then}=placing,year=Number($('year').value)||0,month=Number($('month').value)||0;
   if(year&&(year<1800||year>new Date().getFullYear()))return say('That year looks off. Please check it.');
@@ -742,7 +744,18 @@ function card(g){const box=el('article','','item');box.append(el('small',dated(g
   for(const s of g.parts.filter(x=>x.text))box.append(words(s));
   for(const s of g.parts.filter(x=>x.kind!=='text'))box.append(s.waiting?el('p','A recording is waiting to send.','none'):player(s));
   const about=tree?g.people.filter(byId):[];if(about.length){const d=el('p','About ');d.style.margin='10px 0 0';for(const i of about){const b=el('button',byId(i).name,'link');b.onclick=()=>showPerson(i);d.append(b)}box.append(d)}
-  const b=el('button',g.year?'Change date, chapter or people':'Add a date, chapter or people','quiet');b.onclick=()=>place(g,()=>$('goListen').onclick());box.append(b);return box}
+  const b=el('button',g.year?'Change date, chapter or people':'Add a date, chapter or people','quiet');b.onclick=()=>place(g,()=>$('goListen').onclick());if(g.can)box.append(b);
+  if(data.keep&&!g.parts.some(s=>s.waiting)){const many=g.parts.length>1;
+    if(many)for(const s of g.parts)box.append(eraser([s],s.kind==='text'?'Delete only the writing':'Delete only the recording ('+fmt(s.seconds)+')'));
+    box.append(eraser(g.parts,many?'Delete the whole story':'Delete this story'))}
+  return box}
+function eraser(parts,label){const b=el('button',label,'quiet erase');b.onclick=async()=>{
+  if(!confirm(label+'? It will disappear for everyone. The files stay in the Google Drive trash for 30 days.'))return;
+  say('');b.disabled=true;try{const ids=parts.map(s=>s.id),j=await api({action:'delete',ids});if(!j.ok){b.disabled=false;return say(NO[j.error]||'Something went wrong. Please try again.')}
+    const gone=data.stories.filter(s=>ids.includes(s.id));data.stories=data.stories.filter(s=>!ids.includes(s.id));
+    data.answered=data.answered.filter(a=>!gone.some(s=>s.who===a.who&&s.qid===a.qid)||data.stories.some(s=>s.who===a.who&&s.qid===a.qid));store.set('data',JSON.stringify(data));
+    if($('person').hidden)stories();else showPerson(person);say('Deleted.')}
+  catch(e){b.disabled=false;say("Couldn't connect. Nothing was deleted.")}};return b}
 function words(s){const box=el('div'),t=el('p',s.text,'story');box.append(t);
   if(s.text.length>260){t.classList.add('short');const m=el('button','Read the whole story');m.onclick=()=>{const s=t.classList.toggle('short');m.textContent=s?'Read the whole story':'Show less'};box.append(m)}
   if(s.kind==='text'&&s.mine){const b=el('button','Edit');b.onclick=()=>write({id:s.id,who:s.who,qid:s.qid,question:s.question,text:s.text,started:new Date(s.when).toISOString(),back:'listen'});box.append(b)}
@@ -859,7 +872,7 @@ let ticket='';
 async function api(o){const res=await fetch(endpoint,{method:'POST',body:JSON.stringify(Object.assign({token},o))});const j=await res.json();
   if(j.error==='signin'){token='';store.set('token','');gate()}return j}
 function gate(){if(!cur&&$('write').hidden&&$('login').hidden&&$('code').hidden)show('login')}
-const NO={match:"That email and password don't match. Check both and try again.",locked:'Too many tries. Wait an hour, then try again.',code:"That code isn't right, or it's more than 10 minutes old.",setup:'The family password has not been set yet.',exists:'That email is already on the family list.',email:"That doesn't look like an email address.",limit:'That is a lot of new people for one day. Try again tomorrow.',fields:'Please fill in every box.',parents:'They already have two parents in the tree.',noparents:'Add one of their parents first, so the tree knows who they share.',taken:'Someone else has already said that is them.',loop:"That can't be right: it would make someone their own ancestor.",gone:'That person is no longer in the tree.',notyours:'Only the person who added them, or a keeper, can change that.'};
+const NO={match:"That email and password don't match. Check both and try again.",locked:'Too many tries. Wait an hour, then try again.',code:"That code isn't right, or it's more than 10 minutes old.",setup:'The family password has not been set yet.',exists:'That email is already on the family list.',email:"That doesn't look like an email address.",limit:'That is a lot of new people for one day. Try again tomorrow.',fields:'Please fill in every box.',parents:'They already have two parents in the tree.',noparents:'Add one of their parents first, so the tree knows who they share.',taken:'Someone else has already said that is them.',loop:"That can't be right: it would make someone their own ancestor.",gone:'That person is no longer in the tree.',notyours:'Only the person who added this, or a keeper, can change it.',keeper:'Only a keeper can do that.'};
 async function submit(btn,o,ok){say('');$(btn).disabled=true;try{const j=await api(o);if(j.ok)ok(j);else say(NO[j.error]||'Something went wrong. Please try again.')}catch(e){say("Couldn't connect. Check your internet and try again.")}$(btn).disabled=false}
 $('loginForm').onsubmit=e=>{e.preventDefault();submit('loginBtn',{action:'login',email:$('email').value,password:$('pw').value},j=>{ticket=j.ticket;$('pw').value='';$('otp').value='';show('code');$('otp').focus()})};
 $('codeForm').onsubmit=e=>{e.preventDefault();submit('codeBtn',{action:'verify',ticket,code:$('otp').value.trim()},async j=>{token=j.token;store.set('token',token);await load();flush();freshTree();if(!$('code').hidden)home()})};
@@ -933,7 +946,8 @@ async function flush(){if(endpoint&&!token)gate();if(sending)return;sending=true
     for(const r of local.filter(x=>x.status==='pending').sort((a,b)=>(a.kind==='place')-(b.kind==='place'))){
       if(!endpoint||!token)break;status('Sending a story...');
       if(r.kind==='place'){let j;try{j=await api({action:'place',who:r.who,qid:r.qid,story:r.story,year:r.year,month:r.month,guess:r.guess,chapter:r.chapter,title:r.title,people:r.people})}catch(e){trouble=true;break}
-        if(!j.ok){trouble=true;if(j.error==='signin')break;continue}
+        if(!j.ok){if(j.error==='signin'){trouble=true;break}
+          if(j.error==='notyours'||j.error==='fields'||(j.error==='missing'&&!(await allRecs()).some(x=>x.kind!=='place'&&keyOf(x)===r.key)))await drop(r.id);else trouble=true;continue}
         for(const s of data.stories)if(keyOf(s)===r.key)Object.assign(s,{year:r.year,month:r.month,guess:r.guess,chapter:r.chapter,title:r.title,people:r.people||[]});store.set('data',JSON.stringify(data));
         const again=(await allRecs()).find(x=>x.id===r.id);if(again&&again.rev===r.rev)await drop(r.id);continue}
       if(r.kind==='text'){let j;try{j=await api({action:'write',id:r.id,who:r.who,qid:r.qid,question:r.question,chapter:r.chapter,people:r.people,text:r.text,started:r.started})}catch(e){trouble=true;break}
@@ -943,7 +957,7 @@ async function flush(){if(endpoint&&!token)gate();if(sending)return;sending=true
         continue}
       try{const ch=await chunksOf(r.id);if(!ch.length){await drop(r.id);continue}
         const j=await api({action:'save',id:r.id,who:r.who,qid:r.qid,question:r.question,chapter:r.chapter,people:r.people,mime:r.mime,started:r.started,seconds:r.seconds,audio:await b64(new Blob(ch.map(x=>x.blob),{type:r.mime}))});if(!j.ok)throw new Error(j.error);
-        data.answered.push({who:r.who,qid:r.qid});data.stories.unshift({id:r.id,who:r.who,qid:r.qid,question:r.question,when:Date.parse(r.started),seconds:r.seconds,kind:'audio',text:'',mine:false,chapter:r.chapter,people:r.people});store.set('data',JSON.stringify(data));await drop(r.id)}
+        data.answered.push({who:r.who,qid:r.qid});data.stories.unshift({id:r.id,who:r.who,qid:r.qid,question:r.question,when:Date.parse(r.started),seconds:r.seconds,kind:'audio',text:'',mine:true,chapter:r.chapter,people:r.people});store.set('data',JSON.stringify(data));await drop(r.id)}
       catch(e){trouble=true;break}}
     local=await allRecs()}catch(e){trouble=true}
   sending=false;const n=local.filter(r=>r.status==='pending'&&r.kind!=='place').length;
