@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-title" content="Our Stories">
+<title>Our Stories</title>
+<style>
+:root{--ink:#1d2b3a;--soft:#52606e;--line:#c9d2da;--bg:#f4f7f9;--card:#fff;--go:#b3261e;--blue:#1f5a86}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:620px;margin:0 auto;padding:20px 20px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;margin-bottom:12px}
+h1{font-size:24px;margin:0}
+button{font:inherit;font-weight:600;color:var(--blue);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 18px;min-height:56px;cursor:pointer}
+button:focus-visible{outline:4px solid #f0a830;outline-offset:2px}
+button:disabled{opacity:.4}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff;width:100%}
+.wide{width:100%;margin-top:12px}
+.count{color:var(--soft);margin:0 0 8px}
+.q{font:600 31px/1.3 Georgia,"Times New Roman",serif;margin:0 0 28px;min-height:4em}
+#rec{display:block;width:176px;height:176px;border-radius:50%;margin:0 auto 14px;background:var(--go);border:8px solid #fff;box-shadow:0 0 0 3px var(--go);color:#fff;font-size:24px}
+#time{font-size:44px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;margin:0 0 6px}
+#level{height:14px;background:#dde4ea;border-radius:7px;overflow:hidden;margin:0 0 20px}
+#level i{display:block;height:100%;width:0;background:#2f7d4f}
+.row{display:flex;gap:12px;margin-top:28px}.row button{flex:1}
+.note{color:var(--soft);text-align:center;margin:8px 0}
+.msg{background:#fff4d6;border:2px solid #e3b341;border-radius:12px;padding:12px 16px;margin:0 0 16px}
+audio{width:100%;margin:0 0 20px}
+ol{list-style:none;padding:0;margin:0}
+li button{width:100%;text-align:left;margin-bottom:10px;font-weight:500;color:var(--ink)}
+li small{display:block;color:#2f7d4f;font-weight:600;font-size:17px}
+#status{text-align:center;color:var(--soft);margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="title">Our Stories</h1><button id="listBtn" hidden>All questions</button></header>
+<p class="msg" id="msg" role="alert" hidden></p>
+
+<section id="who" hidden><p class="q" style="min-height:0">Who is talking today?</p><div id="people"></div></section>
+
+<section id="ask" hidden>
+  <p class="count" id="count"></p><p class="q" id="q"></p>
+  <button id="rec">Record</button>
+  <p class="note">Press the red button, then just talk. Take your time.</p>
+  <div class="row"><button id="prev">Back</button><button id="next">Skip</button></div>
+</section>
+
+<section id="live" hidden>
+  <p class="q" id="q2"></p>
+  <p id="time" role="timer">0:00</p><div id="level" aria-hidden="true"><i></i></div>
+  <button class="primary" id="stop">I'm finished</button>
+  <button class="wide" id="pause">Pause</button>
+  <p class="note" id="liveNote">Recording. Keep this screen open.</p>
+</section>
+
+<section id="review" hidden>
+  <p class="q" style="min-height:0">Nicely done. Want to hear it?</p>
+  <audio id="play" controls></audio>
+  <button class="primary" id="keep">Save this story</button>
+  <button class="wide" id="redo">Record it over</button>
+</section>
+
+<section id="list" hidden><ol id="items"></ol><button class="wide" id="switch">Change who is talking</button></section>
+<p id="status" aria-live="polite"></p>
+</main>
+<script>
+'use strict';
+const DEFAULT_QUESTIONS=[
+ {
+  "id": "q01",
+  "for": "Both",
+  "text": "Start with your full name, today's date, and where you're sitting right now."
+ },
+ {
+  "id": "q02",
+  "for": "Both",
+  "text": "How did your parents choose your name? Did you have a nickname?"
+ },
+ {
+  "id": "q03",
+  "for": "Both",
+  "text": "What is the very first thing you can remember?"
+ },
+ {
+  "id": "q04",
+  "for": "Both",
+  "text": "Describe the house you grew up in. Walk me through the front door."
+ },
+ {
+  "id": "q05",
+  "for": "Both",
+  "text": "What did your mother's voice sound like? What did she always say?"
+ },
+ {
+  "id": "q06",
+  "for": "Both",
+  "text": "What did your father's voice sound like? What did he always say?"
+ },
+ {
+  "id": "q07",
+  "for": "Both",
+  "text": "What do you remember most about your grandparents?"
+ },
+ {
+  "id": "q08",
+  "for": "Both",
+  "text": "What was for dinner when you were a kid, and who was at the table?"
+ },
+ {
+  "id": "q09",
+  "for": "Both",
+  "text": "What did you and your brothers, sisters or friends get in trouble for?"
+ },
+ {
+  "id": "q10",
+  "for": "Both",
+  "text": "What was school like for you? Was there a teacher you never forgot?"
+ },
+ {
+  "id": "q11",
+  "for": "Both",
+  "text": "What did you do on a summer day when you were ten?"
+ },
+ {
+  "id": "q12",
+  "for": "Both",
+  "text": "What was your first job, and what did it pay?"
+ },
+ {
+  "id": "q13",
+  "for": "Both",
+  "text": "Tell me about your first car."
+ },
+ {
+  "id": "q14",
+  "for": "Both",
+  "text": "What music did you play too loud?"
+ },
+ {
+  "id": "q15",
+  "for": "Both",
+  "text": "What did you want to be when you grew up?"
+ },
+ {
+  "id": "q16",
+  "for": "Both",
+  "text": "How did you two meet? Tell it your way."
+ },
+ {
+  "id": "q17",
+  "for": "Both",
+  "text": "When did you know this was the person for you?"
+ },
+ {
+  "id": "q18",
+  "for": "Both",
+  "text": "Tell me about your wedding day, including what went wrong."
+ },
+ {
+  "id": "q19",
+  "for": "Both",
+  "text": "What was your first home together like?"
+ },
+ {
+  "id": "q20",
+  "for": "Both",
+  "text": "Tell me about the day I was born."
+ },
+ {
+  "id": "q21",
+  "for": "Both",
+  "text": "What was I like as a little kid?"
+ },
+ {
+  "id": "q22",
+  "for": "Both",
+  "text": "What is a story about our family that always makes you laugh?"
+ },
+ {
+  "id": "q23",
+  "for": "Both",
+  "text": "What was the hardest stretch you went through, and what got you through it?"
+ },
+ {
+  "id": "q24",
+  "for": "Both",
+  "text": "What work are you proudest of?"
+ },
+ {
+  "id": "q25",
+  "for": "Both",
+  "text": "Who was the best friend you ever had?"
+ },
+ {
+  "id": "q26",
+  "for": "Both",
+  "text": "Tell me about a time you were really scared."
+ },
+ {
+  "id": "q27",
+  "for": "Both",
+  "text": "What is the best trip you ever took?"
+ },
+ {
+  "id": "q28",
+  "for": "Both",
+  "text": "What is a decision that changed your whole life?"
+ },
+ {
+  "id": "q29",
+  "for": "Both",
+  "text": "What did you worry about that turned out not to matter?"
+ },
+ {
+  "id": "q30",
+  "for": "Both",
+  "text": "What did it feel like to become a parent?"
+ },
+ {
+  "id": "q31",
+  "for": "Both",
+  "text": "What did it feel like to become a grandparent? Or what kind of grandparent would you like to be?"
+ },
+ {
+  "id": "q32",
+  "for": "Both",
+  "text": "What family recipe or tradition should never be lost? Explain how it's done."
+ },
+ {
+  "id": "q33",
+  "for": "Both",
+  "text": "What do you believe in most?"
+ },
+ {
+  "id": "q34",
+  "for": "Both",
+  "text": "What would you tell yourself at twenty?"
+ },
+ {
+  "id": "q35",
+  "for": "Both",
+  "text": "What does a perfect ordinary day look like to you now?"
+ },
+ {
+  "id": "q36",
+  "for": "Both",
+  "text": "Tell your favorite joke, the way you always tell it."
+ },
+ {
+  "id": "q37",
+  "for": "Both",
+  "text": "Sing or hum a song you used to sing to us, or one you love."
+ },
+ {
+  "id": "q38",
+  "for": "Both",
+  "text": "Say good night the way you used to when we were little."
+ },
+ {
+  "id": "q39",
+  "for": "Both",
+  "text": "Say each person in the family's name, and one thing you love about them."
+ },
+ {
+  "id": "q40",
+  "for": "Both",
+  "text": "What do you want the family who haven't been born yet to know about you?"
+ }
+];
+const MAX_SECONDS=30*60;
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem('stories.'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('stories.'+k,v)}catch(e){}}};
+
+// The private family link carries the key and the web app address after the #.
+const hash=new URLSearchParams(location.hash.slice(1));
+const key=hash.get('k')||store.get('key')||'';
+const rawApp=hash.get('s')||store.get('app')||'';
+const appId=(rawApp.match(/\/s\/([\w-]+)\/exec/)||rawApp.match(/^([\w-]{20,})$/)||[])[1]||'';
+const endpoint=appId&&key?'https://script.google.com/macros/s/'+appId+'/exec':'';
+if(endpoint){store.set('key',key);store.set('app',appId)}
+
+let data={people:['Mom','Dad'],questions:DEFAULT_QUESTIONS,answered:[]};
+try{const c=JSON.parse(store.get('data'));if(c&&endpoint)data=c}catch(e){}
+let who=store.get('who'),at=0,cur=null,local=[],sending=false;
+
+/* ---------- storage on the phone, so a dropped connection never loses a story ---------- */
+const dbp=new Promise((ok,no)=>{const r=indexedDB.open('stories',1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore('recs',{keyPath:'id'});r.result.createObjectStore('chunks',{autoIncrement:true}).createIndex('rec','rec')};
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+dbp.catch(()=>{});
+async function tx(names,mode,fn){const db=await dbp;return new Promise((ok,no)=>{const t=db.transaction(names,mode);const r=fn(t);
+  t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)})}
+const putRec=r=>tx(['recs'],'readwrite',t=>t.objectStore('recs').put(r));
+const allRecs=()=>tx(['recs'],'readonly',t=>t.objectStore('recs').getAll());
+const chunksOf=id=>tx(['chunks'],'readonly',t=>t.objectStore('chunks').index('rec').getAll(id));
+const addChunk=(id,blob)=>tx(['chunks'],'readwrite',t=>t.objectStore('chunks').add({rec:id,blob}));
+const drop=id=>tx(['recs','chunks'],'readwrite',t=>{t.objectStore('recs').delete(id);
+  t.objectStore('chunks').index('rec').openCursor(id).onsuccess=e=>{const c=e.target.result;if(c){c.delete();c.continue()}}});
+
+/* ---------- screens ---------- */
+function show(id){for(const s of document.querySelectorAll('section'))s.hidden=s.id!==id;$('listBtn').hidden=id!=='ask'&&id!=='list';$('listBtn').textContent=id==='list'?'Go back':'All questions';scrollTo(0,0)}
+function say(t){$('msg').textContent=t||'';$('msg').hidden=!t}
+const mine=()=>data.questions.filter(q=>!q.for||q.for==='Both'||q.for===who);
+const done=q=>data.answered.some(a=>a.who===who&&a.qid===q.id)||local.some(a=>a.who===who&&a.qid===q.id&&a.status==='pending');
+function pickWho(){$('people').replaceChildren(...data.people.map(p=>{const b=document.createElement('button');b.className='wide';b.textContent=p;b.onclick=()=>{who=p;store.set('who',p);goNext(-1)};return b}));show('who')}
+function goNext(from){const l=mine();for(let i=1;i<=l.length;i++){const n=(from+i+l.length)%l.length;if(!done(l[n])){at=n;return ask()}}at=0;ask()}
+function ask(){const l=mine();if(!l.length){say('There are no questions yet. Add some to the Questions tab.');return show('list')}
+  at=(at+l.length)%l.length;const q=l[at];$('title').textContent=who+"'s stories";$('q').textContent=q.text;
+  $('count').textContent='Question '+(at+1)+' of '+l.length+(done(q)?' (already recorded)':'');show('ask')}
+function list(){$('items').replaceChildren(...mine().map((q,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=q.text;
+  if(done(q)){const s=document.createElement('small');s.textContent='Recorded';b.append(s)}b.onclick=()=>{at=i;ask()};li.append(b);return li}));show('list')}
+$('prev').onclick=()=>{at--;ask()};$('next').onclick=()=>{at++;ask()};
+$('listBtn').onclick=()=>$('list').hidden?list():ask();$('switch').onclick=pickWho;
+
+/* ---------- recording ---------- */
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function mimeType(){for(const m of ['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'])if(MediaRecorder.isTypeSupported(m))return m;return ''}
+$('rec').onclick=async()=>{
+  if(cur)return;say('');$('rec').disabled=true;let stream;
+  try{
+    if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error('unsupported');
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}});
+    await dbp;
+    const q=mine()[at],m=mimeType(),mr=new MediaRecorder(stream,Object.assign({audioBitsPerSecond:96000},m?{mimeType:m}:{}));
+    const r={id:crypto.randomUUID(),who,qid:q.id,question:q.text,mime:(mr.mimeType||m||'audio/mp4').split(';')[0],started:new Date().toISOString(),seconds:0,status:'recording',updated:Date.now()};
+    cur={r,mr,stream,ms:0,since:Date.now(),writes:putRec(r),failed:false};const c=cur;
+    c.writes.catch(()=>{c.failed=true});
+    mr.ondataavailable=e=>{if(e.data.size){r.seconds=Math.round(elapsed(c)/1000);r.updated=Date.now();
+      c.writes=c.writes.then(()=>addChunk(r.id,e.data)).then(()=>putRec(r)).catch(()=>{if(!c.failed){c.failed=true;finish()}})}};
+    mr.onstop=()=>stopped(c);
+    stream.getAudioTracks()[0].onended=()=>finish();
+    mr.start(3000);
+    $('q2').textContent=q.text;$('pause').hidden=!mr.pause;$('pause').textContent='Pause';$('liveNote').textContent='Recording. Keep this screen open.';show('live');
+    meter(c);tick(c);
+    try{c.lock=await navigator.wakeLock.request('screen')}catch(e){}
+  }catch(e){
+    if(stream)stream.getTracks().forEach(t=>t.stop());cur=null;
+    say(e.name==='NotAllowedError'?"The microphone is turned off for this page. Allow it in your phone's browser settings, then try again.":
+      e.name==='NotFoundError'?"I couldn't find a microphone on this device.":"Recording didn't start. Open this page in Safari or Chrome and try again.");
+  }
+  $('rec').disabled=false};
+const elapsed=c=>c.ms+(c.since?Date.now()-c.since:0);
+function tick(c){if(c!==cur||c.mr.state==='inactive')return;const s=elapsed(c)/1000;$('time').textContent=fmt(s);
+  if(s>=MAX_SECONDS){say('That one reached 30 minutes, so it stopped there. You can carry on in another recording.');return finish()}setTimeout(()=>tick(c),250)}
+function meter(c){try{const A=window.AudioContext||window.webkitAudioContext;c.ac=new A();const an=c.ac.createAnalyser();an.fftSize=512;c.ac.createMediaStreamSource(c.stream).connect(an);
+  const b=new Uint8Array(512),bar=$('level').firstElementChild;(function f(){if(c!==cur||c.mr.state==='inactive')return;an.getByteTimeDomainData(b);let p=0;for(const v of b)p=Math.max(p,Math.abs(v-128));
+  bar.style.width=(c.mr.state==='paused'?0:Math.min(100,p*1.6))+'%';requestAnimationFrame(f)})()}catch(e){}}
+$('pause').onclick=()=>{const c=cur;if(!c)return;if(c.mr.state==='recording'){c.mr.pause();c.ms=elapsed(c);c.since=0;$('pause').textContent='Keep going';$('liveNote').textContent='Paused.'}
+  else if(c.mr.state==='paused'){c.mr.resume();c.since=Date.now();$('pause').textContent='Pause';$('liveNote').textContent='Recording. Keep this screen open.'}};
+function finish(){const c=cur;if(c&&c.mr.state!=='inactive'){c.ms=elapsed(c);c.since=0;c.mr.stop()}}
+$('stop').onclick=finish;
+async function stopped(c){c.ms=elapsed(c);c.since=0;c.stream.getTracks().forEach(t=>t.stop());if(c.ac)c.ac.close();if(c.lock)c.lock.release().catch(()=>{});
+  try{await c.writes;const ch=await chunksOf(c.r.id);if(!ch.length)throw new Error('empty');
+    if(c.failed)say('This phone ran out of room, so the end may be missing. Listen before you save.');
+    c.r.seconds=Math.round(c.ms/1000);c.r.status='review';await putRec(c.r).catch(()=>{});
+    c.url=URL.createObjectURL(new Blob(ch.map(x=>x.blob),{type:c.r.mime}));$('play').src=c.url;show('review')}
+  catch(e){cur=null;say("That recording didn't save. Please try once more.");ask()}}
+function closeReview(){$('play').pause();$('play').removeAttribute('src');URL.revokeObjectURL(cur.url);cur=null}
+$('keep').onclick=async()=>{const c=cur;if(!c)return;c.r.status='pending';try{await putRec(c.r)}catch(e){return say("It couldn't be saved. Free up some space on this phone and press Save again.")}
+  closeReview();say('');local=await allRecs();goNext(at);flush()};
+$('redo').onclick=async()=>{if(!cur||!confirm('Erase this recording and start over?'))return;const id=cur.r.id;closeReview();await drop(id);say('');ask()};
+addEventListener('beforeunload',e=>{if(cur){e.preventDefault();e.returnValue=''}});
+
+/* ---------- sending to Google Drive ---------- */
+const b64=blob=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=()=>no(f.error);f.readAsDataURL(blob)});
+async function flush(){if(sending)return;sending=true;let trouble=false;
+  try{local=await allRecs();
+    for(const r of local)if(r.status!=='pending'&&(!cur||cur.r.id!==r.id)&&Date.now()-r.updated>15000){r.status='pending';await putRec(r)} // rescued after a crash or closed tab
+    for(const r of local.filter(x=>x.status==='pending')){
+      if(!endpoint)break;status('Sending a story...');
+      try{const ch=await chunksOf(r.id);if(!ch.length){await drop(r.id);continue}
+        const res=await fetch(endpoint,{method:'POST',body:JSON.stringify({key,id:r.id,who:r.who,qid:r.qid,question:r.question,mime:r.mime,started:r.started,seconds:r.seconds,audio:await b64(new Blob(ch.map(x=>x.blob),{type:r.mime}))})});
+        const j=await res.json();if(!j.ok)throw new Error(j.error);
+        data.answered.push({who:r.who,qid:r.qid});store.set('data',JSON.stringify(data));await drop(r.id)}
+      catch(e){trouble=true;break}}
+    local=await allRecs()}catch(e){trouble=true}
+  sending=false;const n=local.filter(r=>r.status==='pending').length;
+  status(!endpoint?'Practice mode: stories stay on this phone. Open your private family link to send them.'+(n?' ('+n+' waiting)':''):
+    n?n+(n===1?' story is':' stories are')+' safe on this phone'+(trouble?' and will send when the connection is back.':' and waiting to send.'):data.answered.length?'All stories are saved.':'')}
+function status(t){$('status').textContent=t}
+async function load(){if(!endpoint)return;try{const j=await(await fetch(endpoint+'?k='+encodeURIComponent(key))).json();
+  if(!j.ok){say("This link isn't working. Ask for a new family link.");return}
+  data={people:j.people,questions:j.questions,answered:j.answered};store.set('data',JSON.stringify(data));
+  if(!$('who').hidden||!data.people.includes(who))pickWho();else if(!$('ask').hidden&&!cur)goNext(-1)}catch(e){}}
+if(who&&data.people.includes(who))goNext(-1);else pickWho();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+load().then(flush);addEventListener('online',flush);setInterval(flush,30000);
+</script>
+</body>
+</html>
