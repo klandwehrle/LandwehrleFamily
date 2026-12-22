@@ -109,6 +109,7 @@ dialog{border:0;border-radius:14px;padding:16px;width:min(720px,94vw);max-height
   <label for="text" class="q" id="q3" style="min-height:0;font-weight:600"></label>
   <textarea id="text" maxlength="45000" autocapitalize="sentences" spellcheck="true"></textarea>
   <p class="note" id="draftNote">Your words are kept on this phone as you type.</p>
+  <p class="note">Don't worry about spelling. It can be fixed later.</p>
   <button class="primary" id="saveText">Save my story</button><button class="wide" id="leaveText">Go back</button>
 </section>
 
@@ -586,43 +587,43 @@ const DEFAULT_QUESTIONS=[
  {
   "id": "m65",
   "for": "Family",
-  "text": "What is your favorite memory with them?",
+  "text": "What is your favorite memory with {parents}?",
   "chapter": "Family Memories"
  },
  {
   "id": "m66",
   "for": "Family",
-  "text": "What is a story about them that always makes you laugh?",
+  "text": "What is a story about {parents} that always makes you laugh?",
   "chapter": "Family Memories"
  },
  {
   "id": "m67",
   "for": "Family",
-  "text": "What did they teach you, on purpose or by accident?",
+  "text": "What did {parents} teach you, on purpose or by accident?",
   "chapter": "Family Memories"
  },
  {
   "id": "m68",
   "for": "Family",
-  "text": "What did their house feel like when you were a kid?",
+  "text": "What do you remember about {parents}' house when you were a kid?",
   "chapter": "Family Memories"
  },
  {
   "id": "m69",
   "for": "Family",
-  "text": "Tell about a time they were there when you needed them.",
+  "text": "Tell about a time {parents} were there when you needed them.",
   "chapter": "Family Memories"
  },
  {
   "id": "m70",
   "for": "Family",
-  "text": "What do you do today because of them?",
+  "text": "What do you do today because of {parents}?",
   "chapter": "Family Memories"
  },
  {
   "id": "m71",
   "for": "Family",
-  "text": "What would you like them to know?",
+  "text": "What would you like {parents} to know?",
   "chapter": "Family Memories"
  }
 ];
@@ -664,7 +665,10 @@ function say(t){$('msg').textContent=t||'';$('msg').hidden=!t}
 const myName=()=>(data.me&&data.me.name)||'Me';
 const tellers=()=>[...new Set([myName(),...data.people])];
 const parent=()=>data.people.includes(who)||!data.me||(who===myName()&&data.me.relation==='Storyteller');
-const mine=()=>data.questions.filter(q=>q.for==='Everyone'||q.for===who||(q.for==='Family'?!parent():(!q.for||q.for==='Both')&&parent()));
+// {parents} in a question becomes whatever they are to the person being asked.
+const possess=n=>n+(n.endsWith('s')?"'":"'s");
+const theirName=()=>{const rel=who===myName()&&data.me?data.me.relation:'';return {Son:'your parents',Daughter:'your parents',Grandchild:'your grandparents','Great-grandchild':'your great-grandparents','Son-in-law or daughter-in-law':"your spouse's parents"}[rel]||data.people.join(' and ')};
+const mine=()=>data.questions.map(q=>q.text.includes('{parents}')?{...q,text:q.text.replaceAll("{parents}'",possess(theirName())).replaceAll('{parents}',theirName())}:q).filter(q=>q.for==='Everyone'||q.for===who||(q.for==='Family'?!parent():(!q.for||q.for==='Both')&&parent()));
 const now=()=>ownQ||mine()[at];
 const done=q=>data.answered.some(a=>a.who===who&&a.qid===q.id)||local.some(a=>a.who===who&&a.qid===q.id&&a.status==='pending');
 function pickWho(){$('people').replaceChildren(...tellers().map(n=>{const b=document.createElement('button');b.className='wide';b.textContent=n===myName()?n+' (me)':n;b.onclick=()=>{who=n;store.set('teller',n);start()};return b}));show('who')}
