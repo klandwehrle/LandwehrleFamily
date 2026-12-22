@@ -29,17 +29,29 @@ button:disabled{opacity:.4}
 .row{display:flex;gap:12px;margin-top:28px}.row button{flex:1}
 .note{color:var(--soft);text-align:center;margin:8px 0}
 .msg{background:#fff4d6;border:2px solid #e3b341;border-radius:12px;padding:12px 16px;margin:0 0 16px}
+label{display:block;font-weight:600;margin:0 0 16px}input,select{display:block;width:100%;font:inherit;font-size:22px;padding:12px 14px;margin-top:6px;min-height:58px;border:2px solid #7b8794;border-radius:12px;background:#fff;color:var(--ink)}
+input:focus-visible,select:focus-visible{outline:4px solid #f0a830}
 audio{width:100%;margin:0 0 20px}
 ol{list-style:none;padding:0;margin:0}
 li button{width:100%;text-align:left;margin-bottom:10px;font-weight:500;color:var(--ink)}
 li small{display:block;color:#2f7d4f;font-weight:600;font-size:17px}
+.btn{display:block;text-align:center;font-weight:600;color:var(--blue);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:12px;text-decoration:none}.steps{list-style:decimal;padding-left:28px}.steps li{margin-bottom:16px}.steps ul{padding-left:20px;margin-top:8px}.steps ul li{margin-bottom:6px}.steps a{color:var(--blue)}h2{font-size:22px;margin:32px 0 12px}.item{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}.item small{color:var(--soft);font-weight:400}.item button{width:auto;margin:10px 8px 0 0;font-weight:600;color:var(--blue)}.item audio{margin:12px 0 0}.item a{display:inline-block;padding:12px 0;color:var(--blue);font-weight:600}
 #status{text-align:center;color:var(--soft);margin-top:28px}
 </style>
 </head>
 <body>
 <main>
-<header><h1 id="title">Our Stories</h1><button id="listBtn" hidden>All questions</button></header>
+<header><h1 id="title">Our Stories</h1><button id="listBtn" hidden>Menu</button></header>
 <p class="msg" id="msg" role="alert" hidden></p>
+
+<section id="login" hidden><p class="q" style="min-height:0">Sign in to record your stories</p><form id="loginForm">
+  <label>Email<input id="email" type="email" autocomplete="username" autocapitalize="none" required></label>
+  <label>Family password<input id="pw" type="password" autocomplete="current-password" required></label>
+  <button class="primary" id="loginBtn">Sign in</button></form></section>
+
+<section id="code" hidden><p class="q" style="min-height:0">Check your email</p><p>We sent you a 6-digit code. Type it here. You only do this once on each phone.</p><form id="codeForm">
+  <label>Code<input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+  <button class="primary" id="codeBtn">Continue</button></form><button class="wide" id="again">Start over</button></section>
 
 <section id="who" hidden><p class="q" style="min-height:0">Who is talking today?</p><div id="people"></div></section>
 
@@ -65,7 +77,40 @@ li small{display:block;color:#2f7d4f;font-weight:600;font-size:17px}
   <button class="wide" id="redo">Record it over</button>
 </section>
 
-<section id="list" hidden><ol id="items"></ol><button class="wide" id="switch">Change who is talking</button></section>
+<section id="list" hidden><ol id="items"></ol></section>
+
+<section id="home" hidden><button class="primary" id="goRec">Record a story</button><button class="wide" id="goListen">Listen to stories</button><button class="wide" id="goList">See all questions</button><button class="wide" id="goFamily">Family members</button><button class="wide" id="goKeep" hidden>Keeping the stories safe</button><button class="wide" id="out">Sign out</button></section>
+
+<section id="me" hidden><p class="q" style="min-height:0">Tell the family who you are</p><form id="meForm">
+  <label>Your name<input id="myName" autocomplete="name" maxlength="60" required></label>
+  <label><span class="rel"></span><select id="myRel" required></select></label>
+  <button class="primary" id="meBtn">Save</button></form></section>
+
+<section id="keep" hidden>
+  <p class="msg" id="passedNote" hidden></p>
+  <p id="keepIntro"></p><p class="item" id="keepNote" hidden></p>
+  <a class="btn" id="folderLink" target="_blank" rel="noopener">Open the recordings</a>
+  <a class="btn" id="sheetLink" target="_blank" rel="noopener">Open the Google Sheet</a>
+  <h2>What to do, in order</h2><p>There is time. Only step 1 needs doing soon. Use a computer for steps 1 to 3.</p>
+  <ol class="steps">
+  <li><b>Save a copy of everything.</b> Open the recordings, press Ctrl+A (Command+A on a Mac), then right-click and choose Download. Put the download on two USB drives kept in two homes. Play a few stories from each to be sure they work.</li>
+  <li><b>Choose one person to take over.</b> That person opens the Google Sheet and chooses File, then Make a copy. In the copy, wait for the Family Stories menu to appear and choose Take over this app. It copies every recording into their own Google Drive. If it asks to be run again, run it again.</li>
+  <li><b>Start the app under the new person.</b> In the copy:
+    <ul><li>Choose Family Stories, then Set family password.</li><li>Choose Extensions, then Apps Script, then Deploy, then New deployment, then Web app.</li><li>Set it to run as Me, with access for Anyone. Copy the web address it gives you.</li><li>Paste that address into the Settings tab, next to Web app URL.</li><li>Send everyone the new family link from the Settings tab.</li></ul></li>
+  <li><b>Look after the Google account.</b> Watch your email for a message from Google offering access to the account's data. If nothing comes, close family can <a href="https://support.google.com/accounts/troubleshooter/6357590" target="_blank" rel="noopener">ask Google for help with the account</a>. <b>Don't ask Google to close the account</b> until every recording is safe, because its contents can't be requested after that. Google may delete an account after two years without use, so finish steps 1 to 3 well before then.</li>
+  <li><b>Keep the web page going.</b> If this page ever disappears, a copy of it called index.html should be in the recordings folder. Any web host can run it.</li>
+  </ol>
+  <div id="passArea"><h2 id="passHead"></h2><p id="passText"></p><button class="wide" id="passBtn"></button></div>
+</section>
+
+<section id="listen" hidden><p id="noStories">No stories yet. The first one will show up here.</p><ol id="stories"></ol></section>
+
+<section id="family" hidden><ol id="members"></ol><h2>Add someone</h2><form id="addForm">
+  <label>Their name<input id="newName" autocomplete="off" maxlength="60" required></label>
+  <label>Their email<input id="newEmail" type="email" autocomplete="off" autocapitalize="none" required></label>
+  <label><span class="rel"></span><select id="newRel" required></select></label>
+  <p>They'll get an email with the link. You'll need to give them the family password yourself.</p>
+  <button class="primary" id="addBtn">Add to the family</button></form></section>
 <p id="status" aria-live="polite"></p>
 </main>
 <script>
@@ -276,16 +321,16 @@ const MAX_SECONDS=30*60;
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem('stories.'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('stories.'+k,v)}catch(e){}}};
 
-// The private family link carries the key and the web app address after the #.
+// The family link carries the web app address after the #. It holds no secret: people still have to sign in.
 const hash=new URLSearchParams(location.hash.slice(1));
-const key=hash.get('k')||store.get('key')||'';
 const rawApp=hash.get('s')||store.get('app')||'';
 const appId=(rawApp.match(/\/s\/([\w-]+)\/exec/)||rawApp.match(/^([\w-]{20,})$/)||[])[1]||'';
-const endpoint=appId&&key?'https://script.google.com/macros/s/'+appId+'/exec':'';
-if(endpoint){store.set('key',key);store.set('app',appId)}
+const endpoint=appId?'https://script.google.com/macros/s/'+appId+'/exec':'';
+if(endpoint)store.set('app',appId);
+let token=store.get('token')||'';
 
-let data={people:['Mom','Dad'],questions:DEFAULT_QUESTIONS,answered:[]};
-try{const c=JSON.parse(store.get('data'));if(c&&endpoint)data=c}catch(e){}
+let data={people:['Mom','Dad'],questions:DEFAULT_QUESTIONS,answered:[],stories:[],members:[],me:null,keep:null};
+try{const c=JSON.parse(store.get('data'));if(c&&endpoint&&token)data=Object.assign(data,c)}catch(e){}
 let who=store.get('who'),at=0,cur=null,local=[],sending=false;
 
 /* ---------- storage on the phone, so a dropped connection never loses a story ---------- */
@@ -303,7 +348,7 @@ const drop=id=>tx(['recs','chunks'],'readwrite',t=>{t.objectStore('recs').delete
   t.objectStore('chunks').index('rec').openCursor(id).onsuccess=e=>{const c=e.target.result;if(c){c.delete();c.continue()}}});
 
 /* ---------- screens ---------- */
-function show(id){for(const s of document.querySelectorAll('section'))s.hidden=s.id!==id;$('listBtn').hidden=id!=='ask'&&id!=='list';$('listBtn').textContent=id==='list'?'Go back':'All questions';scrollTo(0,0)}
+function show(id){for(const s of document.querySelectorAll('section'))s.hidden=s.id!==id;if(id==='login'||id==='code')$('title').textContent='Our Stories';const T={home:'Our Stories',me:'Our Stories',listen:'Listen',family:'Family',keep:'Keeping it safe'};if(T[id])$('title').textContent=T[id];$('listBtn').hidden=!['ask','list','who','listen','family','keep'].includes(id);for(const a of document.querySelectorAll('#stories audio'))a.pause();scrollTo(0,0)}
 function say(t){$('msg').textContent=t||'';$('msg').hidden=!t}
 const mine=()=>data.questions.filter(q=>!q.for||q.for==='Both'||q.for===who);
 const done=q=>data.answered.some(a=>a.who===who&&a.qid===q.id)||local.some(a=>a.who===who&&a.qid===q.id&&a.status==='pending');
@@ -315,7 +360,47 @@ function ask(){const l=mine();if(!l.length){say('There are no questions yet. Add
 function list(){$('items').replaceChildren(...mine().map((q,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=q.text;
   if(done(q)){const s=document.createElement('small');s.textContent='Recorded';b.append(s)}b.onclick=()=>{at=i;ask()};li.append(b);return li}));show('list')}
 $('prev').onclick=()=>{at--;ask()};$('next').onclick=()=>{at++;ask()};
-$('listBtn').onclick=()=>$('list').hidden?list():ask();$('switch').onclick=pickWho;
+const home=()=>{say('');for(const i of ['goListen','goFamily','out'])$(i).hidden=!endpoint;$('goKeep').hidden=!data.keep;show('home')};
+$('listBtn').onclick=home;$('goRec').onclick=pickWho;$('goList').onclick=()=>who?list():pickWho();
+
+/* ---------- family and listening ---------- */
+const RELS=['Son','Daughter','Grandchild','Great-grandchild','Son-in-law or daughter-in-law','Brother or sister','Niece or nephew','Other family','Close friend','I am the one telling the stories'];
+function rels(){const names=data.people.join(' and ');for(const s of document.querySelectorAll('.rel'))s.textContent='Relationship to '+names;
+  for(const id of ['myRel','newRel'])if(!$(id).options.length){$(id).add(new Option('Choose one',''));for(const x of RELS)$(id).add(id==='newRel'&&x===RELS[9]?new Option('Tells the stories','Storyteller'):new Option(x,x===RELS[9]?'Storyteller':x))}}
+function el(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n}
+function members(){rels();$('members').replaceChildren(...data.members.map(m=>{const li=el('li','','item');li.append(m.name||'Invited, not signed in yet',el('small',m.relation||''));return li}))}
+$('goFamily').onclick=()=>{members();show('family');load()};
+$('meForm').onsubmit=e=>{e.preventDefault();submit('meBtn',{action:'me',name:$('myName').value,relation:$('myRel').value},j=>{data.me=j.me;store.set('data',JSON.stringify(data));home()})};
+$('addForm').onsubmit=e=>{e.preventDefault();const n=$('newName').value.trim();submit('addBtn',{action:'add',name:n,email:$('newEmail').value,relation:$('newRel').value},j=>{data.members=j.members;$('addForm').reset();members();
+  say(n+(j.mailed?' is added, and the link is on its way.':" is added, but the email didn't send. Please send them the link yourself."));scrollTo(0,0)})};
+function stories(){$('noStories').hidden=!!data.stories.length;$('stories').replaceChildren(...data.stories.map(s=>{const li=el('li','','item'),b=el('button','Listen');
+  li.append(s.question,el('small',s.who+', '+new Date(s.when).toLocaleDateString()+', '+fmt(s.seconds)),b);
+  b.onclick=async()=>{say('');b.disabled=true;b.textContent='Getting the story...';try{const j=await api({action:'audio',id:s.id});if(!j.ok)throw 0;
+    const u=URL.createObjectURL(new Blob([Uint8Array.from(atob(j.audio),c=>c.charCodeAt(0))],{type:j.mime})),a=el('audio'),d=el('a','Save a copy');a.controls=true;a.src=u;d.href=u;d.download=j.name;b.replaceWith(a,d);a.play().catch(()=>{})}
+    catch(e){b.disabled=false;b.textContent='Listen';if(token)say("Couldn't get that story. Please try again.")}};return li}))}
+function keep(){const k=data.keep;if(!k)return home();const n=k.owner||'The person who runs this app';
+  $('keepIntro').textContent=n+' set this up so the stories outlast any one person. You were chosen to help keep them.';
+  $('keepNote').textContent=k.note;$('keepNote').hidden=!k.note;$('folderLink').href=k.folder;$('sheetLink').href=k.sheet;
+  $('passedNote').hidden=!k.passed;if(k.passed)$('passedNote').textContent=k.passed.by+' marked on '+new Date(k.passed.on).toLocaleDateString()+' that '+n+' has passed away. Start with step 1 below.';
+  $('passHead').textContent=k.passed?'Marked by mistake?':'If '+n+' has passed away';
+  $('passText').textContent=k.passed?'This takes the notice down and lets the other keepers know.':'This emails the other keepers and points them to these steps. Please call them first, so they hear it from you. Nothing is deleted or changed.';
+  $('passBtn').textContent=k.passed?'Take the notice down':n+' has passed away';show('keep')}
+$('goKeep').onclick=()=>{keep();load()};
+$('passBtn').onclick=()=>{const on=!data.keep.passed;if(!confirm(on?'Email the other keepers that '+(data.keep.owner||'the owner')+' has passed away?':'Take the notice down and email the other keepers?'))return;
+  submit('passBtn',{action:'passed',on},j=>{data.keep=j.keep;store.set('data',JSON.stringify(data));keep()})};
+$('goListen').onclick=()=>{stories();show('listen');load()};
+
+/* ---------- sign in ---------- */
+let ticket='';
+async function api(o){const res=await fetch(endpoint,{method:'POST',body:JSON.stringify(Object.assign({token},o))});const j=await res.json();
+  if(j.error==='signin'){token='';store.set('token','');gate()}return j}
+function gate(){if(!cur&&$('login').hidden&&$('code').hidden)show('login')}
+const NO={match:"That email and password don't match. Check both and try again.",locked:'Too many tries. Wait an hour, then try again.',code:"That code isn't right, or it's more than 10 minutes old.",setup:'The family password has not been set yet.',exists:'That email is already on the family list.',email:"That doesn't look like an email address.",limit:'That is a lot of new people for one day. Try again tomorrow.',fields:'Please fill in every box.'};
+async function submit(btn,o,ok){say('');$(btn).disabled=true;try{const j=await api(o);if(j.ok)ok(j);else say(NO[j.error]||'Something went wrong. Please try again.')}catch(e){say("Couldn't connect. Check your internet and try again.")}$(btn).disabled=false}
+$('loginForm').onsubmit=e=>{e.preventDefault();submit('loginBtn',{action:'login',email:$('email').value,password:$('pw').value},j=>{ticket=j.ticket;$('pw').value='';$('otp').value='';show('code');$('otp').focus()})};
+$('codeForm').onsubmit=e=>{e.preventDefault();submit('codeBtn',{action:'verify',ticket,code:$('otp').value.trim()},async j=>{token=j.token;store.set('token',token);await load();flush();if(!$('code').hidden)home()})};
+$('again').onclick=()=>{say('');show('login')};
+$('out').onclick=()=>{api({action:'signout'}).catch(()=>{});token='';store.set('token','');store.set('data','');data.keep=null;show('login')};
 
 /* ---------- recording ---------- */
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -368,26 +453,29 @@ addEventListener('beforeunload',e=>{if(cur){e.preventDefault();e.returnValue=''}
 
 /* ---------- sending to Google Drive ---------- */
 const b64=blob=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=()=>no(f.error);f.readAsDataURL(blob)});
-async function flush(){if(sending)return;sending=true;let trouble=false;
+async function flush(){if(endpoint&&!token)gate();if(sending)return;sending=true;let trouble=false;
   try{local=await allRecs();
     for(const r of local)if(r.status!=='pending'&&(!cur||cur.r.id!==r.id)&&Date.now()-r.updated>15000){r.status='pending';await putRec(r)} // rescued after a crash or closed tab
     for(const r of local.filter(x=>x.status==='pending')){
-      if(!endpoint)break;status('Sending a story...');
+      if(!endpoint||!token)break;status('Sending a story...');
       try{const ch=await chunksOf(r.id);if(!ch.length){await drop(r.id);continue}
-        const res=await fetch(endpoint,{method:'POST',body:JSON.stringify({key,id:r.id,who:r.who,qid:r.qid,question:r.question,mime:r.mime,started:r.started,seconds:r.seconds,audio:await b64(new Blob(ch.map(x=>x.blob),{type:r.mime}))})});
-        const j=await res.json();if(!j.ok)throw new Error(j.error);
+        const j=await api({action:'save',id:r.id,who:r.who,qid:r.qid,question:r.question,mime:r.mime,started:r.started,seconds:r.seconds,audio:await b64(new Blob(ch.map(x=>x.blob),{type:r.mime}))});if(!j.ok)throw new Error(j.error);
         data.answered.push({who:r.who,qid:r.qid});store.set('data',JSON.stringify(data));await drop(r.id)}
       catch(e){trouble=true;break}}
     local=await allRecs()}catch(e){trouble=true}
   sending=false;const n=local.filter(r=>r.status==='pending').length;
-  status(!endpoint?'Practice mode: stories stay on this phone. Open your private family link to send them.'+(n?' ('+n+' waiting)':''):
+  status(!endpoint?'Practice mode: stories stay on this phone. Open your family link to send them.'+(n?' ('+n+' waiting)':''):
     n?n+(n===1?' story is':' stories are')+' safe on this phone'+(trouble?' and will send when the connection is back.':' and waiting to send.'):data.answered.length?'All stories are saved.':'')}
 function status(t){$('status').textContent=t}
-async function load(){if(!endpoint)return;try{const j=await(await fetch(endpoint+'?k='+encodeURIComponent(key))).json();
-  if(!j.ok){say("This link isn't working. Ask for a new family link.");return}
-  data={people:j.people,questions:j.questions,answered:j.answered};store.set('data',JSON.stringify(data));
-  if(!$('who').hidden||!data.people.includes(who))pickWho();else if(!$('ask').hidden&&!cur)goNext(-1)}catch(e){}}
-if(who&&data.people.includes(who))goNext(-1);else pickWho();
+async function load(){if(!endpoint||!token)return;try{const j=await api({action:'load'});if(!j.ok)return;
+  const had=JSON.stringify([data.stories,data.members,data.keep]);
+  data={people:j.people,questions:j.questions,answered:j.answered,stories:j.stories,members:j.members,me:j.me,keep:j.keep};store.set('data',JSON.stringify(data));
+  if(cur)return;if(!data.me||!data.me.relation){rels();return show('me')}
+  const fresh=had!==JSON.stringify([data.stories,data.members,data.keep]);
+  if(!$('code').hidden)home();else if(!$('listen').hidden){if(fresh)stories()}else if(!$('family').hidden){if(fresh)members()}
+  else if(!$('keep').hidden){if(fresh)keep()}else if(!$('home').hidden)$('goKeep').hidden=!data.keep;
+  else if(!$('who').hidden)pickWho();else if(!$('ask').hidden){if(data.people.includes(who))goNext(-1);else pickWho()}}catch(e){}}
+if(endpoint&&!token)show('login');else if(who&&data.people.includes(who))goNext(-1);else home();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 load().then(flush);addEventListener('online',flush);setInterval(flush,30000);
 </script>
