@@ -375,9 +375,14 @@ $('addForm').onsubmit=e=>{e.preventDefault();const n=$('newName').value.trim();s
   say(n+(j.mailed?' is added, and the link is on its way.':" is added, but the email didn't send. Please send them the link yourself."));scrollTo(0,0)})};
 function stories(){$('noStories').hidden=!!data.stories.length;$('stories').replaceChildren(...data.stories.map(s=>{const li=el('li','','item'),b=el('button','Listen');
   li.append(s.question,el('small',s.who+', '+new Date(s.when).toLocaleDateString()+', '+fmt(s.seconds)),b);
-  b.onclick=async()=>{say('');b.disabled=true;b.textContent='Getting the story...';try{const j=await api({action:'audio',id:s.id});if(!j.ok)throw 0;
-    const u=URL.createObjectURL(new Blob([Uint8Array.from(atob(j.audio),c=>c.charCodeAt(0))],{type:j.mime})),a=el('audio'),d=el('a','Save a copy');a.controls=true;a.src=u;d.href=u;d.download=j.name;b.replaceWith(a,d);a.play().catch(()=>{})}
-    catch(e){b.disabled=false;b.textContent='Listen';if(token)say("Couldn't get that story. Please try again.")}};return li}))}
+  const get=async(btn,original)=>{const was=btn.textContent;say('');btn.disabled=true;btn.textContent='Getting the story...';
+    try{const j=await api({action:'audio',id:s.id,original});if(!j.ok)throw 0;
+      const u=URL.createObjectURL(new Blob([Uint8Array.from(atob(j.audio),c=>c.charCodeAt(0))],{type:j.mime})),a=el('audio'),d=el('a','Save a copy');a.controls=true;a.src=u;d.href=u;d.download=j.name;
+      for(const x of li.querySelectorAll('audio,a,button')){if(x.tagName==='AUDIO'){x.pause();URL.revokeObjectURL(x.src)}x.remove()}li.append(a,d);
+      if(j.clean){const o=el('button',original?'Hear the tidied version':'Hear the full original');o.onclick=()=>get(o,!original);li.append(document.createElement('br'),o)}
+      a.play().catch(()=>{})}
+    catch(e){btn.disabled=false;btn.textContent=was;if(token)say("Couldn't get that story. Please try again.")}};
+  b.onclick=()=>get(b,false);return li}))}
 function keep(){const k=data.keep;if(!k)return home();const n=k.owner||'The person who runs this app';
   $('keepIntro').textContent=n+' set this up so the stories outlast any one person. You were chosen to help keep them.';
   $('keepNote').textContent=k.note;$('keepNote').hidden=!k.note;$('folderLink').href=k.folder;$('sheetLink').href=k.sheet;
