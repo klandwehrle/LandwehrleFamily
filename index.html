@@ -65,6 +65,9 @@ main.wide{max-width:1500px}#chart{position:relative;height:max(400px,calc(100dvh
 #stage{position:absolute;left:0;top:0;transform-origin:0 0}#stage svg{position:absolute;overflow:visible;pointer-events:none}#stage .pn{position:absolute;width:136px;height:182px}
 #stage .pn>button:first-child{width:100%;max-width:none;min-width:0;height:100%;padding:6px 5px;font-size:18px;line-height:1.16;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-color:#a9b5bf}#stage .pn.me>button:first-child{border:3px solid var(--blue)}#stage .pn small{font-size:15px}#stage .face img{width:46px;height:46px;margin:0 auto 4px}#stage .plus{right:4px;bottom:-15px}
 #zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}#zoom button{min-height:46px;min-width:46px;padding:4px 12px;font-size:17px;box-shadow:0 1px 4px rgba(20,35,50,.18)}
+fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;padding:0;margin-bottom:12px}#lYear{width:150px;margin:-6px 0 16px 40px}
+.tabs button{padding-left:8px;padding-right:8px}.ask{border-color:#e3b341;background:#fffaf0}.ask h3{font-size:21px;line-height:1.3;margin:0 0 4px}.ask p{margin:0 0 4px}.ask .two input{margin-top:6px}.item>small{display:block}.item>button.link.at{display:block;margin:2px 0 6px;padding:4px 0;text-align:left}.item>button.quiet{padding-left:0;padding-right:0;margin-right:22px;min-height:46px}
+.livedAt{margin:0 0 12px;color:var(--soft)}
 #status{text-align:center;color:var(--soft);margin-top:28px}
 </style>
 </head>
@@ -91,10 +94,14 @@ main.wide{max-width:1500px}#chart{position:relative;height:max(400px,calc(100dvh
   <label>A few words is plenty<input id="ownTitle" maxlength="120" autocomplete="off" placeholder="The summer we bought the boat" required></label>
   <button class="primary">Continue</button></form></section>
 
-<section id="place" hidden><p class="q head" style="min-height:0">When did this happen?</p><form id="placeForm">
+<section id="place" hidden><p class="q head" style="min-height:0">When and where did this happen?</p><form id="placeForm">
   <p>A guess is fine. Leave blank anything you don't know.</p>
   <div class="two"><label>Month<select id="month"></select></label><label>Year<input id="year" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" title="Four numbers, such as 1962" autocomplete="off"></label></div>
   <label class="check"><input type="checkbox" id="guess">This is my best guess</label>
+  <button type="button" class="wide" style="margin:0 0 16px" id="sHint" hidden></button>
+  <label class="knownBox">A place the family has already used<select id="sKnown"></select></label>
+  <label>Town or city<input id="sTown" maxlength="80" autocomplete="off"></label>
+  <div class="two"><label>State or region<input id="sState" maxlength="60" autocomplete="off"></label><label>Country<input id="sCountry" maxlength="60" autocomplete="off"></label></div>
   <label>Chapter<select id="chapter"></select></label>
   <div id="aboutBox"><label>Who is in this story?<select id="aboutPick"></select></label><div id="aboutList"></div></div>
   <label>Title for the book, if you'd like one<input id="bookTitle" maxlength="120" autocomplete="off"></label>
@@ -140,7 +147,7 @@ main.wide{max-width:1500px}#chart{position:relative;height:max(400px,calc(100dvh
 
 <section id="list" hidden><div id="items"></div></section>
 
-<section id="home" hidden><button class="primary" id="goRec">Add a story</button><button class="wide" id="goListen">Our timeline</button><button class="wide" id="goTree">Family tree</button><button class="wide" id="goList">See all questions</button><button class="wide" id="goFamily">Family members</button><button class="wide" id="goKeep" hidden>Keeping the stories safe</button><button class="wide" id="out">Sign out</button></section>
+<section id="home" hidden><button class="primary" id="goRec">Add a story</button><button class="wide" id="goListen">Our timeline</button><button class="wide" id="goTree">Family tree</button><button class="wide" id="goLived" hidden>Where I've lived</button><button class="wide" id="goList">See all questions</button><button class="wide" id="goFamily">Family members</button><button class="wide" id="goKeep" hidden>Keeping the stories safe</button><button class="wide" id="out">Sign out</button></section>
 
 <section id="me" hidden><p class="q head" style="min-height:0">Tell the family who you are</p><form id="meForm">
   <label>Your name<input id="myName" autocomplete="name" maxlength="60" required></label>
@@ -173,7 +180,7 @@ main.wide{max-width:1500px}#chart{position:relative;height:max(400px,calc(100dvh
 <section id="claim" hidden><p class="q head" style="min-height:0">Which one is you?</p><div id="claimList"></div>
   <h2>Not in the tree yet?</h2><form id="claimForm"><label>Your name<input id="cName" maxlength="80" required></label>
   <div id="cLink"><label>I am the<select id="cRel"><option value="">Choose one</option><option value="child">son or daughter</option><option value="partner">husband, wife or partner</option><option value="sibling">brother or sister</option><option value="parent">parent</option></select></label><label>of<select id="cTo"></select></label></div>
-  <button class="primary" id="claimBtn">Add me</button></form></section>
+  <button class="primary" id="claimBtn">Add me</button></form><button class="wide quiet" id="claimSkip" hidden>Skip for now</button></section>
 
 <section id="person" hidden><p class="q head" style="min-height:0;margin-bottom:12px" id="pName"></p><div id="pFace"></div><div class="facts" id="pFacts"></div>
   <button class="primary" id="pTell"></button><button class="wide" id="pPhoto">Add photos</button><div id="pPics"></div><div id="pStories"></div>
@@ -190,7 +197,23 @@ main.wide{max-width:1500px}#chart{position:relative;height:max(400px,calc(100dvh
   <div id="kChecks"></div>
   <button class="primary" id="kBtn">Save</button></form><button class="wide" id="kRemove">Remove from the tree</button><button class="wide quiet" id="kBack">Go back</button></section>
 
-<section id="listen" hidden><div class="tabs"><button id="byChapter">By chapter</button><button id="byYear">By year</button></div><p id="noStories">No stories yet. The first one will show up here.</p><div id="stories"></div></section>
+<section id="lived" hidden><p class="q head" style="min-height:0;margin-bottom:12px" id="lHead"></p>
+  <p id="lWhy">This helps place your stories. A town is enough, so there's no need for a street address. Only family who can sign in will see it.</p>
+  <form id="lForm"><label class="knownBox">A place the family has already used<select id="lKnown"></select></label>
+  <label>Town or city<input id="lTown" maxlength="80" autocomplete="off"></label>
+  <div class="two"><label>State or region<input id="lState" maxlength="60" autocomplete="off"></label><label>Country<input id="lCountry" maxlength="60" autocomplete="off"></label></div>
+  <fieldset><legend id="lWhen"></legend>
+    <label class="check"><input type="radio" name="lSince" value="year" checked><span id="lYearText"></span></label><input id="lYear" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Year" placeholder="Year">
+    <label class="check"><input type="radio" name="lSince" value="unknown">I don't know what year</label>
+    <label class="check"><input type="radio" name="lSince" value="born"><span id="lBornText"></span></label></fieldset>
+  <label id="lToBox">Moved out in<input id="lTo" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Leave blank if you went straight to the next place"></label>
+  <button class="primary" id="lNext"></button></form>
+  <button class="wide" id="lForgot">I don't remember where I lived before this</button><button class="wide quiet" id="lBack"></button></section>
+
+<section id="livedList" hidden><p class="q head" style="min-height:0;margin-bottom:14px">Where I've lived</p><div id="shared"></div><button class="wide" id="lNow">Add where I live now</button><p id="livedNone" class="none"></p><div id="livedItems" class="line"></div>
+  <button class="wide" id="lMore">Add where I lived before that</button><button class="primary" style="margin-top:12px" id="lDone">Done</button></section>
+
+<section id="listen" hidden><div class="tabs"><button id="byChapter">Chapter</button><button id="byYear">Year</button><button id="byPlace">Place</button></div><label style="margin:14px 0 0">Search<input id="find" type="search" autocomplete="off" placeholder="A town, a name or any word"></label><p id="noStories">No stories yet. The first one will show up here.</p><div id="stories"></div></section>
 
 <section id="family" hidden><ol id="members"></ol><h2>Add someone</h2><form id="addForm">
   <label>Their name<input id="newName" autocomplete="off" maxlength="60" required></label>
@@ -669,7 +692,7 @@ const drop=id=>tx(['recs','chunks'],'readwrite',t=>{t.objectStore('recs').delete
 
 let treeView=store.get('treeView')||'tree';
 /* ---------- screens ---------- */
-function show(id){for(const s of document.querySelectorAll('section'))s.hidden=s.id!==id;if(id==='login'||id==='code')$('title').textContent='Our Stories';const T={home:'Our Stories',me:'Our Stories',listen:'Our timeline',tree:'Family tree',claim:'Family tree',person:'Family tree',kinForm:'Family tree',start:'Add a story',own:'Add a story',place:'Our Stories',family:'Family',safe:'Keeping it safe'};if(T[id])$('title').textContent=T[id];$('listBtn').hidden=!['ask','list','who','listen','family','safe','write','after','start','own','tree','claim','person','kinForm'].includes(id);for(const a of document.querySelectorAll('#stories audio'))a.pause();document.querySelector('main').classList.toggle('big',id==='login'||id==='home');document.querySelector('main').classList.toggle('wide',id==='tree'&&treeView!=='list');scrollTo(0,0)}
+function show(id){for(const s of document.querySelectorAll('section'))s.hidden=s.id!==id;if(id==='login'||id==='code')$('title').textContent='Our Stories';const T={home:'Our Stories',me:'Our Stories',listen:'Our timeline',lived:'Our Stories',livedList:'Our Stories',tree:'Family tree',claim:'Family tree',person:'Family tree',kinForm:'Family tree',start:'Add a story',own:'Add a story',place:'Our Stories',family:'Family',safe:'Keeping it safe'};if(T[id])$('title').textContent=T[id];$('listBtn').hidden=!['ask','list','who','listen','family','safe','write','after','start','own','tree','claim','person','kinForm','livedList'].includes(id);for(const a of document.querySelectorAll('#stories audio'))a.pause();document.querySelector('main').classList.toggle('big',id==='login'||id==='home');document.querySelector('main').classList.toggle('wide',id==='tree'&&treeView!=='list');scrollTo(0,0)}
 function say(t){$('msg').textContent=t||'';$('msg').hidden=!t}
 // Parents get the memoir questions. Everyone else gets questions about them.
 const myName=()=>(data.me&&data.me.name)||'Me';
@@ -722,28 +745,34 @@ const allStories=()=>{const wait=local.filter(x=>x.kind!=='place'&&x.status==='p
   return wait.concat(data.stories.filter(s=>!wait.some(x=>x.id===s.id)))};
 const keyOf=s=>s.qid?s.who+'|'+s.qid:s.id;
 // What was written and what was recorded for the same question are one story.
-function groups(){const m=new Map();for(const s of allStories()){const k=keyOf(s);if(!m.has(k))m.set(k,{key:k,who:s.who,qid:s.qid,id:s.id,question:s.question,when:s.when,parts:[],year:0,month:0,guess:false,chapter:'',title:'',people:[]});
-    const g=m.get(k);g.parts.push(s);if(s.year&&!g.year){g.year=s.year;g.month=s.month;g.guess=s.guess}g.chapter=g.chapter||s.chapter||'';g.title=g.title||s.title||'';if(!g.people.length)g.people=s.people||[]}
+function groups(){const m=new Map();for(const s of allStories()){const k=keyOf(s);if(!m.has(k))m.set(k,{key:k,who:s.who,qid:s.qid,id:s.id,question:s.question,when:s.when,parts:[],year:0,month:0,guess:false,chapter:'',title:'',people:[],loc:{}});
+    const g=m.get(k);g.parts.push(s);if(s.year&&!g.year){g.year=s.year;g.month=s.month;g.guess=s.guess}g.chapter=g.chapter||s.chapter||'';g.title=g.title||s.title||'';if(!g.people.length)g.people=s.people||[];if(!hasLoc(g.loc)&&hasLoc(s.loc))g.loc=s.loc}
   for(const g of m.values())g.can=g.parts[g.parts.length-1].mine; // the first part decides whose story it is
-  for(const x of local)if(x.kind==='place'&&m.has(x.key))Object.assign(m.get(x.key),{year:x.year,month:x.month,guess:x.guess,chapter:x.chapter,title:x.title,people:x.people||[]});
+  for(const x of local)if(x.kind==='place'&&m.has(x.key))Object.assign(m.get(x.key),{year:x.year,month:x.month,guess:x.guess,chapter:x.chapter,title:x.title,people:x.people||[],loc:x.loc||{}});
   return [...m.values()]}
 function drawAbout(){const on=placing.people;$('aboutBox').hidden=!tree||!tree.people.length;if($('aboutBox').hidden)return;
   options('aboutPick',on.length?'Add someone else':'Choose from the family tree',everyone().filter(i=>!on.includes(i)));
   $('aboutList').replaceChildren(...on.filter(byId).map(i=>{const b=el('button',byId(i).name+' \u00d7');b.type='button';b.setAttribute('aria-label','Take '+byId(i).name+' off this story');b.onclick=()=>{placing.people=on.filter(x=>x!==i);drawAbout()};return b}))}
 $('aboutPick').onchange=()=>{if($('aboutPick').value)placing.people=[...placing.people,$('aboutPick').value];drawAbout()};
-function place(g,then){placing={g,then,people:(g.people||[]).slice()};drawAbout();$('placePics').hidden=!endpoint;$('placeThumbs').replaceChildren(gallery('story',g.key));fillPics();
+function place(g,then){placing={g,then,people:(g.people||[]).slice()};drawAbout();fillLoc('s',g.loc);setTimeout(placeHint);$('placePics').hidden=!endpoint;$('placeThumbs').replaceChildren(gallery('story',g.key));fillPics();
   if(!$('month').options.length)$('month').append(new Option('Not sure',''),...MONTHS.map((m,i)=>new Option(m,i+1)));
   $('chapter').replaceChildren(new Option('Not sure yet',''),...[...new Set([...data.chapters,...(g.chapter?[g.chapter]:[])])].map(c=>new Option(c,c)));
   $('month').value=g.month||'';$('year').value=g.year||'';$('guess').checked=!!g.guess;$('chapter').value=g.chapter||'';$('bookTitle').value=g.title||'';say('');show('place')}
+// If the teller has said where they lived that year, offer that place.
+function placeHint(){const b=$('sHint'),y=Number($('year').value);b.hidden=true;if(!placing||!(y>1800)||hasLoc(getLoc('s')))return;const w=placing.g.who,x=tree&&(w===myName()?byId(tree.me):tree.people.find(q=>q.teller===w));
+  const l=w===myName()&&lived&&lived.list.length?lived.list:w===myName()&&data.places?data.places.list:x&&x.places?x.places.list:[],b0=x?yr(x.born)||0:0;
+  const n=l.findIndex((z,i)=>{const from=z.born?b0:z.year,to=endOf(l,i);return from&&from<=y&&(to?y<=to:i===0)});if(n<0)return;
+  b.textContent='Use '+locText(l[n])+', where '+(w===myName()?'you':w)+' lived then';b.onclick=()=>{setLoc('s',l[n]);b.hidden=true};b.hidden=false}
+$('year').addEventListener('input',placeHint);for(const i of ['sTown','sState','sCountry'])$(i).addEventListener('input',placeHint);
 function placeOr(s,then){const g=groups().find(x=>x.key===keyOf(s));if(!g||g.year||!g.can)then();else place(g,then)}
 $('skipPlace').onclick=()=>{say('');placing.then()};
 $('placeForm').onsubmit=async e=>{e.preventDefault();const {g,then}=placing,year=Number($('year').value)||0,month=Number($('month').value)||0;
   if(year&&(year<1800||year>new Date().getFullYear()))return say('That year looks off. Please check it.');
   if(month&&!year)return say('Add a year to go with the month. A guess is fine.');
-  try{await putRec({id:'place|'+g.key,key:g.key,kind:'place',rev:crypto.randomUUID(),who:g.who,qid:g.qid||'',story:g.id,year,month,guess:!!year&&$('guess').checked,chapter:$('chapter').value,title:$('bookTitle').value.replace(/\s+/g,' ').trim(),people:placing.people,status:'pending',updated:Date.now()});
+  try{await putRec({id:'place|'+g.key,key:g.key,kind:'place',rev:crypto.randomUUID(),who:g.who,qid:g.qid||'',story:g.id,year,month,guess:!!year&&$('guess').checked,chapter:$('chapter').value,title:$('bookTitle').value.replace(/\s+/g,' ').trim(),people:placing.people,loc:getLoc('s'),status:'pending',updated:Date.now()});
     local=await allRecs();say('');flush();then()}catch(x){say("That didn't save. Please try again.")}};
 
-const home=()=>{say('');for(const i of ['goListen','goFamily','goTree','out'])$(i).hidden=!endpoint;$('goKeep').hidden=!data.keep;show('home')};
+const home=()=>{say('');for(const i of ['goListen','goFamily','goTree','out'])$(i).hidden=!endpoint;$('goKeep').hidden=!data.keep;$('goLived').hidden=!endpoint||data.places===undefined;livedLabel();show('home')};
 $('listBtn').onclick=home;$('goRec').onclick=start;$('goList').onclick=list;
 
 /* ---------- family and listening ---------- */
@@ -753,26 +782,42 @@ function rels(){const names=data.people.join(' and ');for(const s of document.qu
 function el(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n}
 function members(){rels();$('members').replaceChildren(...data.members.map(m=>{const li=el('li','','item');li.append(m.name||'Invited, not signed in yet',el('small',m.relation||''));return li}))}
 $('goFamily').onclick=()=>{members();show('family');load()};
-$('meForm').onsubmit=e=>{e.preventDefault();submit('meBtn',{action:'me',name:$('myName').value,relation:$('myRel').value},j=>{data.me=j.me;store.set('data',JSON.stringify(data));home()})};
+$('meForm').onsubmit=e=>{e.preventDefault();submit('meBtn',{action:'me',name:$('myName').value,relation:$('myRel').value},j=>{data.me=j.me;store.set('data',JSON.stringify(data));home();join()})};
 $('addForm').onsubmit=e=>{e.preventDefault();const n=$('newName').value.trim();submit('addBtn',{action:'add',name:n,email:$('newEmail').value,relation:$('newRel').value},j=>{data.members=j.members;$('addForm').reset();members();
   say(n+(j.mailed?' is added, and the link is on its way.':" is added, but the email didn't send. Please send them the link yourself."));scrollTo(0,0)})};
 let view=store.get('view')||'chapter';
-for(const [b,v] of [['byChapter','chapter'],['byYear','year']])$(b).onclick=()=>{view=v;store.set('view',v);stories()};
+for(const [b,v] of [['byChapter','chapter'],['byYear','year'],['byPlace','place']])$(b).onclick=()=>{view=v;store.set('view',v);stories()};
+let findTimer;$('find').oninput=()=>{clearTimeout(findTimer);findTimer=setTimeout(stories,200)};
+const plainText=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+// Every word must be found. "WA" also finds Washington.
+function finder(){const words=plainText($('find').value).replace(/[,.]/g,' ').split(/\s+/).filter(Boolean);return text=>{const t=plainText(text);return words.every(w=>{const st=STATES.find(x=>x[0]===w);return st?t.includes(st[1].toLowerCase())||new RegExp('\\b'+w+'\\b').test(t):t.includes(w)})}}
+const fullLoc=l=>[l.town,l.state,l.country].filter(Boolean).join(' ');
+const storyText=g=>[g.title,g.question,g.who,g.chapter,g.year||'',fullLoc(g.loc),...g.parts.map(s=>s.text||''),...(tree?g.people.filter(byId).map(i=>byId(i).name+' '+byId(i).maiden):[])].join(' ');
+function goPlace(l){view='place';store.set('view',view);$('find').value=[l.town,l.state,l.country===US&&l.state?'':l.country].filter(Boolean).join(' ');stories();show('listen')}
+function byPlaceList(all,ok){const m=new Map(),at=l=>{const k=locKey(l);if(!m.has(k))m.set(k,{loc:l,homes:[],stories:[]});return m.get(k)},none=[];
+  for(const g of all)if(hasLoc(g.loc))at(g.loc).stories.push(g);else none.push(g);
+  if(tree)for(const x of tree.people)if(x.places)x.places.list.forEach((z,n)=>at(z).homes.push([x,n]));
+  const out=[];for(const q of [...m.values()].sort((a,b)=>locText(a.loc).localeCompare(locText(b.loc)))){const place=fullLoc(q.loc),here=ok(place),st=q.stories.filter(g=>here||ok(storyText(g))),homes=q.homes.filter(([x])=>here||ok(place+' '+x.name));if(!st.length&&!homes.length)continue;
+    out.push(el('h2',locText(q.loc)));if(homes.length)out.push(el('p','Lived here: '+homes.sort((a,b)=>(a[0].places.list[a[1]].year||0)-(b[0].places.list[b[1]].year||0)).map(([x,n])=>x.name+' ('+livedText(x.places.list,n).replace(/^[A-Z]/,c=>c.toLowerCase())+')').join('; '),'livedAt'));
+    if(st.length){const line=el('div','','line');line.append(...st.map(card));out.push(line)}else out.push(el('p','No stories from here yet','none'))}
+  const left=none.filter(g=>ok(storyText(g)));if(left.length){const line=el('div','','line');line.append(...left.map(card));out.push(el('h2','No place yet'),line)}return out}
 const dated=g=>g.year?(g.guess?'Around ':'')+(g.month?MONTHS[g.month-1]+' ':'')+g.year:'No date yet';
 function stories(){
-  $('byChapter').setAttribute('aria-pressed',view!=='year');$('byYear').setAttribute('aria-pressed',view==='year');
-  const all=groups().sort((a,b)=>(a.year||9999)-(b.year||9999)||(a.month||13)-(b.month||13)||a.when-b.when),parts=new Map();
-  if(view!=='year')for(const c of data.chapters)parts.set(c,[]);
+  $('byChapter').setAttribute('aria-pressed',view!=='year'&&view!=='place');$('byPlace').setAttribute('aria-pressed',view==='place');$('byYear').setAttribute('aria-pressed',view==='year');
+  const ok=finder(),looking=!!$('find').value.trim(),every=groups().sort((a,b)=>(a.year||9999)-(b.year||9999)||(a.month||13)-(b.month||13)||a.when-b.when),all=every.filter(g=>!looking||ok(storyText(g))),parts=new Map();
+  if(view==='place'){const out=byPlaceList(every,ok);$('noStories').hidden=!!out.length;$('noStories').textContent=looking?'Nothing matches that search.':'No stories yet. The first one will show up here.';$('stories').replaceChildren(...out);return fillPics()}
+  $('noStories').textContent=looking?'Nothing matches that search.':'No stories yet. The first one will show up here.';
+  if(view!=='year'&&!looking)for(const c of data.chapters)parts.set(c,[]);
   for(const g of all){const k=view==='year'?(g.year?Math.floor(g.year/10)*10+'s':'No date yet'):g.chapter||'Not in a chapter yet';if(!parts.has(k))parts.set(k,[]);parts.get(k).push(g)}
   $('noStories').hidden=!!all.length;const out=[];
   for(const [name,list] of parts){out.push(el('h2',name));if(!list.length){out.push(el('p','No stories yet','none'));continue}const line=el('div','','line');line.append(...list.map(card));out.push(line)}
   $('stories').replaceChildren(...out);fillPics()}
-function card(g){const box=el('article','','item');box.append(el('small',dated(g),'when'),el('h3',g.title||g.question),el('small','Told by '+g.who));
+function card(g){const box=el('article','','item');box.append(el('small',dated(g),'when'),el('h3',g.title||g.question),el('small','Told by '+g.who));if(hasLoc(g.loc)){const b=el('button',locText(g.loc),'link at');b.setAttribute('aria-label','See everything from '+locText(g.loc));b.onclick=()=>goPlace(g.loc);box.append(b)}
   box.append(gallery('story',g.key));
   for(const s of g.parts.filter(x=>x.text))box.append(words(s));
   for(const s of g.parts.filter(x=>x.kind!=='text'))box.append(s.waiting?el('p','A recording is waiting to send.','none'):player(s));
   const about=tree?g.people.filter(byId):[];if(about.length){const d=el('p','About ');d.style.margin='10px 0 0';for(const i of about){const b=el('button',byId(i).name,'link');b.onclick=()=>showPerson(i);d.append(b)}box.append(d)}
-  const b=el('button',g.year?'Change date, chapter or people':'Add a date, chapter or people','quiet');b.onclick=()=>place(g,()=>$('goListen').onclick());if(g.can){box.append(b);if(endpoint&&!g.parts.every(s=>s.waiting)){const a=el('button','Add photos','quiet');a.onclick=()=>addPhotos('story',g.key,a);box.append(a)}}
+  const b=el('button',g.year?'Change date, place or people':'Add a date, place or people','quiet');b.onclick=()=>place(g,()=>$('goListen').onclick());if(g.can){box.append(b);if(endpoint&&!g.parts.every(s=>s.waiting)){const a=el('button','Add photos','quiet');a.onclick=()=>addPhotos('story',g.key,a);box.append(a)}}
   if(data.keep&&!g.parts.some(s=>s.waiting)){const many=g.parts.length>1;
     if(many)for(const s of g.parts)box.append(eraser([s],s.kind==='text'?'Delete only the writing':'Delete only the recording ('+fmt(s.seconds)+')'));
     box.append(eraser(g.parts,many?'Delete the whole story':'Delete this story'))}
@@ -807,6 +852,107 @@ function keep(){const k=data.keep;if(!k)return home();const n=k.owner||'The pers
 $('goKeep').onclick=()=>{keep();load()};
 $('passBtn').onclick=()=>{const on=!data.keep.passed;if(!confirm(on?'Email the other keepers that '+(data.keep.owner||'the owner')+' has passed away?':'Take the notice down and email the other keepers?'))return;
   submit('passBtn',{action:'passed',on},j=>{data.keep=j.keep;store.set('data',JSON.stringify(data));keep()})};
+/* ---------- places: a town, state and country, kept the same way everywhere so they match ---------- */
+const STATES='AL Alabama,AK Alaska,AZ Arizona,AR Arkansas,CA California,CO Colorado,CT Connecticut,DE Delaware,DC District of Columbia,FL Florida,GA Georgia,HI Hawaii,ID Idaho,IL Illinois,IN Indiana,IA Iowa,KS Kansas,KY Kentucky,LA Louisiana,ME Maine,MD Maryland,MA Massachusetts,MI Michigan,MN Minnesota,MS Mississippi,MO Missouri,MT Montana,NE Nebraska,NV Nevada,NH New Hampshire,NJ New Jersey,NM New Mexico,NY New York,NC North Carolina,ND North Dakota,OH Ohio,OK Oklahoma,OR Oregon,PA Pennsylvania,RI Rhode Island,SC South Carolina,SD South Dakota,TN Tennessee,TX Texas,UT Utah,VT Vermont,VA Virginia,WA Washington,WV West Virginia,WI Wisconsin,WY Wyoming'.split(',').map(x=>[x.slice(0,2).toLowerCase(),x.slice(3)]);
+const US='United States',stateOf=s=>{const k=s.toLowerCase().replace(/\./g,'');const f=STATES.find(x=>x[0]===k||x[1].toLowerCase()===k);return f?f[1]:''};
+function tidyLoc(l){const c=s=>String(s||'').replace(/\s+/g,' ').replace(/^[ ,]+|[ ,]+$/g,'');let town=c(l.town),state=c(l.state),country=c(l.country);
+  if(/^(u\.? ?s\.?( ?a\.?)?|(the )?united states( of america)?|america)$/i.test(country))country=US;
+  if(!state&&(!country||country===US)){const m=town.match(/^(.+?),\s*([^,]+)$/);if(m&&stateOf(m[2])){town=m[1];state=m[2]}} // "Lacey, WA" typed in one box
+  if((!country||country===US)&&stateOf(state)){state=stateOf(state);country=US}return {town,state,country}}
+const hasLoc=l=>!!l&&!!(l.town||l.state||l.country);
+const locKey=l=>[l.town,l.state,l.country].map(s=>String(s||'').normalize('NFD').toLowerCase().replace(/\bsaint\b/g,'st').replace(/[^\p{L}\p{N}]/gu,'')).join('|');
+const locText=l=>[l.town,l.state,l.country===US&&(l.town||l.state)?'':l.country].filter(Boolean).join(', ');
+function knownPlaces(){const m=new Map(),add=l=>{if(hasLoc(l)&&!m.has(locKey(l)))m.set(locKey(l),{town:l.town,state:l.state,country:l.country})};
+  for(const g of groups())add(g.loc);if(tree)for(const x of tree.people)if(x.places)x.places.list.forEach(add);if(lived)lived.list.forEach(add);return [...m.values()].sort((a,b)=>locText(a).localeCompare(locText(b)))}
+function fillLoc(k,l){const known=knownPlaces(),s=$(k+'Known');s.replaceChildren(new Option('Choose one, or type it below',''),...known.map((x,n)=>new Option(locText(x),n)));s.closest('.knownBox').hidden=!known.length;
+  s.onchange=()=>{if(s.value!=='')setLoc(k,known[s.value])};setLoc(k,l||{})}
+function setLoc(k,l){$(k+'Town').value=l.town||'';$(k+'State').value=l.state||'';$(k+'Country').value=l.country||''}
+const getLoc=k=>tidyLoc({town:$(k+'Town').value,state:$(k+'State').value,country:$(k+'Country').value});
+
+/* ---------- where each person has lived, newest first, back to where they were born ---------- */
+let lived=null,step=0,mode='next',livedBusy=false,joining=false; // mode: next = one further back, redo = change one, front = where I live now
+const readLived=()=>{let d=null;try{d=JSON.parse(store.get('lived'))}catch(e){}const ok=d&&d.list&&!d.list.some(x=>x.place);const q=ok?d:data.places?JSON.parse(JSON.stringify(data.places)):{list:[],end:''};q.no=q.no||[];return q};
+const keepLived=()=>store.set('lived',JSON.stringify(lived));
+const endOf=(l,n)=>l[n].to||(n?l[n-1].year:0)||0,isNow=(l,n)=>!n&&!l[n].to;
+const span=(from,to,now)=>from&&to?(from===to?'In '+from:from+' to '+to):from?(now?'Since '+from:'From '+from):to?'Until '+to:now?'Now, start year not known':'Years not known';
+const livedText=(l,n)=>l[n].born?(isNow(l,n)?'Since birth':endOf(l,n)?'From birth to '+endOf(l,n):'From birth'):span(l[n].year,endOf(l,n),isNow(l,n));
+// Homes a parent, partner or child has entered, that this person may have shared.
+function toConfirm(){const me=tree&&tree.me&&byId(tree.me);if(!me)return [];lived=lived||readLived();const k=relatives(me.id),b=yr(me.born)||0,out=new Map();
+  const overlap=(a0,a1,b0,b1)=>(a0||0)<(b1||9999)&&(b0||0)<(a1||9999);
+  for(const [kind,ids] of [['parent',k.parents],['partner',k.partners],['child',k.kids]])for(const id of ids){const x=byId(id),born=yr(x.born)||0;if(!x.places)continue;
+    x.places.list.forEach((z,n)=>{let from=z.born?born:z.year,to=endOf(x.places.list,n);
+      if(kind==='child'){if(born&&from&&from>=born+18)return;if(born&&(!to||to>born+18))to=born+18<=new Date().getFullYear()?born+18:to}
+      if(kind==='partner'&&(z.born||(to&&((b&&to<b+16)||(born&&to<born+16)))))return;
+      const theirs=z.born?0:z.year;
+      if(b&&to&&to<=b)return;if(b&&(!from||from<b))from=kind==='parent'||from?Math.max(from,b):from;
+      const key=locKey(z)+'|'+id+'|'+(z.year||0);if(lived.no.includes(key))return;
+      const mine=lived.list.some((m,i)=>locKey(m)===locKey(z)&&overlap(m.born?b:m.year,endOf(lived.list,i),from,to));if(mine)return;
+      const g=locKey(z),o=out.get(g);if(o&&overlap(o.from,o.to,from,to)){o.from=o.from&&from?Math.min(o.from,from):o.from||from;o.theirs=o.theirs&&theirs?Math.min(o.theirs,theirs):o.theirs||theirs;o.to=o.to&&to?Math.max(o.to,to):0;if(!o.with.includes(id))o.with.push(id);o.keys.push(key)}
+      else out.set(o?g+'|'+key:g,{loc:{town:z.town,state:z.state,country:z.country},from,to,theirs,with:[id],keys:[key],b})})}
+  return [...out.values()].sort((a,b)=>(b.from||0)-(a.from||0))}
+// Slots a confirmed home in by year. If I had already moved on, it ends when my next home begins.
+function takeHome(s,from,to){const l=lived.list,born=!!(from&&s.b&&from===s.b);let n=0;while(n<l.length&&!l[n].born&&(!from||!l[n].year||l[n].year>=from))n++;
+  if(!from&&l.length&&l[l.length-1].born)n=l.length-1;const newer=l.slice(0,n).reverse().find(x=>x.year);if(newer&&to&&to>=newer.year)to=0;if(born&&n<l.length&&l[l.length-1].born)l.pop();
+  if(!n&&l.length&&!to&&l[0].year)to=0;l.splice(n,0,{...s.loc,year:born?0:from||0,to:to||0,born:born&&n===l.length,with:s.with.slice()});if(l[l.length-1].born)lived.end='born';finishLived()}
+// Who shared a home: anyone confirmed by either side, and anyone else who confirmed it with the same person.
+function housemates(id,n){const x=byId(id),l=x.places.list,z=l[n],all=new Set(z.with||[]);
+  const range=(p,q)=>[q.list[p].born?0:q.list[p].year||0,endOf(q.list,p)||9999],[f,t]=range(n,x.places);
+  for(let turn=0;turn<2;turn++)for(const y of tree.people){if(y.id===id||!y.places||all.has(y.id))continue;y.places.list.forEach((w,m)=>{if(locKey(w)!==locKey(z))return;const [a,b]=range(m,y.places);if(a<t&&f<b&&((w.with||[]).includes(id)||(w.with||[]).some(i=>all.has(i))))all.add(y.id)})}
+  return [...all].filter(i=>i!==id&&byId(i))}
+// Asked once when someone joins: which one are you in the tree, then where have you lived. After that it waits on the menu.
+async function join(){if(!endpoint||!token||$('home').hidden||data.places===undefined)return;if(data.places===null&&!store.get('askedLived')||!store.get('askedClaim'))await freshTree();if($('home').hidden)return;
+  if(tree&&tree.people.length&&!byId(tree.me)&&!store.get('askedClaim')){store.set('askedClaim','1');joining=true;return claim()}askLived()}
+function askLived(){joining=false;if(data.places!==null||store.get('askedLived')||$('home').hidden)return;lived=readLived();if(lived.list.length||toConfirm().length){store.set('askedLived','1');showLived()}else ask1(0,'next')}
+$('claimSkip').onclick=()=>{home();askLived()};
+const since=()=>document.querySelector('input[name=lSince]:checked').value;
+function ask1(n,how){step=n;mode=how;const x=how==='redo'?lived.list[n]:how==='next'?lived.list[n]:null,prev=how==='next'&&n?lived.list[n-1]:null,now=how==='redo'?isNow(lived.list,n):!n;say('');
+  $('lHead').textContent=how==='redo'?'Change this place':prev?'Where did you live before '+(prev.town||locText(prev))+'?':'Where do you live now?';$('lWhy').hidden=!!prev||how==='redo';
+  $('lWhen').textContent=now?'Since when?':'When did you start living there?';$('lYearText').textContent=now?'I moved here in':'I moved there in';$('lBornText').textContent=now?"I've lived here since I was born":'I was born there';
+  fillLoc('l',x);$('lYear').value=x&&x.year?x.year:'';$('lTo').value=x&&x.to||'';$('lToBox').hidden=how!=='redo';document.querySelector('input[name=lSince][value='+(x?(x.born?'born':x.year?'year':'unknown'):'year')+']').checked=true;
+  $('lBack').textContent=how!=='next'?'Go back':n?'Go back one':'Skip for now';sinceChanged();show('lived')}
+function sinceChanged(){const s=since();$('lYear').hidden=s!=='year';$('lNext').textContent=mode!=='next'?'Save':s==='born'?'Finish':'Next: where I lived before this';$('lForgot').hidden=mode!=='next'||s==='born'}
+for(const x of document.querySelectorAll('input[name=lSince]'))x.onchange=()=>{sinceChanged();if(since()==='year')$('lYear').focus()};
+function takeStep(){const loc=getLoc('l'),s=since(),now=new Date().getFullYear(),okYear=y=>y>=1880&&y<=now,no=t=>{say(t);return false};
+  const year=s==='year'?Number($('lYear').value.trim()):0,to=mode==='redo'?Number($('lTo').value.trim())||0:0;
+  if(!hasLoc(loc))return no('Please type the town first.');
+  if(s==='year'&&!okYear(year))return no("Please type the year with four numbers, or choose \u201cI don't know what year.\u201d");
+  if(to&&!okYear(to))return no('Please check the year you moved out.');if(to&&year&&to<year)return no("You can't move out before you moved in. Please check the years.");
+  const l=lived.list,front=mode==='front',newer=front?null:l.slice(0,step).reverse().find(x=>x.year),older=(front?l:l.slice(step+1)).find(x=>x.year);
+  if(year&&newer&&year>newer.year)return no('You said you moved to '+locText(newer)+' in '+newer.year+', so this year should be earlier.');
+  if(year&&older&&year<older.year)return no('You said you moved to '+locText(older)+' in '+older.year+', so this year should be later.');
+  const after=front?l.length:l.length-step-1;if(s==='born'&&after>0&&!confirm('This will take off the '+after+' listed before it. Is that right?'))return false;
+  const was=front?null:l[step],same=was&&locKey(was)===locKey(loc),x={...loc,year,to,born:s==='born',with:same?was.with||[]:[]};
+  if(front)l.unshift(x);else l[step]=x;if(s==='born')l.length=(front?0:step)+1;
+  if(s==='born')lived.end='born';else if(was&&was.born)lived.end='';keepLived();return true}
+$('lForm').onsubmit=e=>{e.preventDefault();if(!takeStep())return;if(mode!=='next'||lived.end==='born'||lived.list.length>=60)return finishLived();ask1(step+1,'next')};
+$('lForgot').onclick=()=>{if(!takeStep())return;lived.list.length=step+1;lived.end='forgot';finishLived()};
+$('lBack').onclick=()=>{say('');if(mode!=='next')return showLived();if(step)return ask1(step-1,'next');store.set('askedLived','1');lived.list.length?showLived():home()};
+function finishLived(){mode='next';store.set('askedLived','1');lived.unsent=true;keepLived();showLived();sendLived()}
+function showLived(){say('');drawLived();show('livedList')}
+function drawLived(){lived=lived||readLived();const l=lived.list,asks=toConfirm(),box=$('shared');
+  box.replaceChildren(...(asks.length?[el('h2','Did you live here too?')]:[]),...asks.map(s=>{const d=el('article','','item ask'),still=!s.to,newer=s.to&&l.filter(x=>x.year&&x.year>(s.from||0)).pop(),upto=newer&&newer.year<s.to?newer.year:s.to;
+      const from=s.from&&s.b&&s.from===s.b?'from birth':s.from?'from '+s.from:'',when=(from+(upto?(from?' to ':'until ')+upto:from&&!l.length?' until now':'')).trim();
+      d.append(el('h3',locText(s.loc)),el('p',names(s.with)+' lived here '+span(s.theirs,s.to,still).replace('Years not known','at some point').replace('Now, start year not known','and still do').replace(/^(\d)/,'from $1').replace(/^(Since|From|Until|In)/,z=>z.toLowerCase())+'.'));
+      const yes=el('button','Yes'+(when?', '+when:', I did')),other=el('button','Yes, but different years'),no=el('button','No');yes.onclick=()=>takeHome(s,s.from,upto);
+      no.onclick=()=>{lived.no.push(...s.keys);finishLived()};
+      other.onclick=()=>{const f=el('div','','two'),a=el('input'),b=el('input'),la=el('label','I moved in'),lb=el('label','I moved out'),go=el('button','Save');for(const [q,t] of [[a,s.from],[b,upto]]){q.inputMode='numeric';q.maxLength=4;q.value=t||'';q.placeholder='Year'}la.append(a);lb.append(b);f.append(la,lb);f.style.marginTop='14px';
+        go.onclick=()=>{const now=new Date().getFullYear(),y0=Number(a.value)||0,y1=Number(b.value)||0;if([y0,y1].some(y=>y&&(y<1880||y>now))||(y0&&y1&&y1<y0))return say('Please check those years.');takeHome(s,y0,y1)};other.replaceWith(f,el('p','Leave a year blank if you don\'t know it.','none'),go);yes.remove();a.focus()};
+      d.append(yes,other,no);return d}));
+  if(tree&&tree.people.length&&!byId(tree.me)){const b=el('button','Find me in the family tree','wide');b.onclick=()=>claim();box.append(el('p','Pick which one is you in the family tree, and homes your family has added will show up here to confirm.','none'),b)}
+  $('lNow').hidden=!!l.length&&isNow(l,0);$('livedNone').textContent='Nothing here yet.';$('livedNone').hidden=!!l.length;
+  $('livedItems').replaceChildren(...l.map((x,n)=>{const d=el('article','','item'),b=el('button','Change','quiet'),c=el('button','Remove','quiet erase'),w=(x.with||[]).filter(i=>tree&&byId(i));d.append(el('small',livedText(l,n),'when'),el('h3',locText(x)));if(w.length)d.append(el('small','With '+names(w)));
+    b.onclick=()=>ask1(n,'redo');c.style.display='inline-block';c.onclick=()=>{if(!confirm('Remove '+locText(x)+' from your list?'))return;if(n===l.length-1)lived.end='';l.splice(n,1);if(l.length||lived.no.length)finishLived();else{keepLived();drawLived()}};d.append(b);if(l.length>1||lived.no.length)d.append(c);return d}),
+    ...(lived.end==='forgot'?[el('p',"I don't remember before this.",'none')]:[]));
+  $('lMore').hidden=!l.length||lived.end==='born'}
+$('lMore').onclick=()=>{lived.end='';ask1(lived.list.length,'next')};$('lNow').onclick=()=>ask1(0,lived.list.length?'front':'next');
+$('lDone').onclick=()=>{const p=data.places||{list:[],end:'',no:[]},z=q=>JSON.stringify([q.list,q.end,q.no]);if(lived.list.length&&!lived.unsent&&z(lived)!==z(p)){lived.unsent=true;keepLived();sendLived()}home()};
+$('goLived').onclick=()=>{lived=readLived();if(lived.list.length||toConfirm().length)showLived();else ask1(0,'next')};
+function livedLabel(){const n=endpoint&&data.places!==undefined?toConfirm().length:0;$('goLived').textContent="Where I've lived"+(n?' ('+n+' to confirm)':'')}
+async function sendLived(){const d=readLived();if(!d.unsent||livedBusy||!endpoint||!token)return;livedBusy=true;const sent=store.get('lived');
+  try{const j=await api({action:'places',list:d.list,end:d.end,no:d.no});if(j.ok){data.places=j.places;store.set('data',JSON.stringify(data));if(store.get('lived')===sent){store.set('lived','');if(lived)lived.unsent=false}freshTree()}else if(j.error!=='signin'&&!$('livedList').hidden)say(NO[j.error]||"That didn't save. Please try again.")}
+  catch(e){if(!$('livedList').hidden)say("You're offline. This is kept on this phone and will save when you're connected.")}
+  livedBusy=false;if(store.get('lived')&&store.get('lived')!==sent)sendLived()}
+
 /* ---------- family tree ---------- */
 let tree=null,focus=null,open=new Set(),person=null,kin=null;
 try{tree=JSON.parse(store.get('tree'))}catch(e){}
@@ -950,25 +1096,26 @@ function zoomAt(k,x,y){if(!cam)return;const s=Math.min(1.8,Math.max(.03,cam.s*k)
 for(const [b,t] of [['asTree','tree'],['asList','list']])$(b).onclick=()=>{treeView=t;store.set('treeView',t);cam=null;openTree()};
 function openTree(){if(!tree)return;if(!byId(tree.me)){if(focus&&byId(focus)){drawTree();return show('tree')}return claim()}if(!focus||!byId(focus))focus=tree.me;drawTree();show('tree')}
 function gotTree(j){tree={people:j.people,me:j.me};store.set('tree',JSON.stringify(tree))}
-$('goTree').onclick=async()=>{say('');focus=null;cam=null;if(tree)openTree();else status('Getting the family tree...');
+$('goTree').onclick=async()=>{say('');joining=false;focus=null;cam=null;if(tree)openTree();else status('Getting the family tree...');
   try{const j=await api({action:'tree'});if(!j.ok)throw 0;const old=JSON.stringify(tree);gotTree(j);if(!$('home').hidden||(old!==JSON.stringify(tree)&&(!$('tree').hidden||!$('claim').hidden)))openTree()}
   catch(e){if(!tree&&token)say("Couldn't get the family tree. Check your internet and try again.")}status('')};
-async function freshTree(){if(!endpoint||!token)return;try{const j=await api({action:'tree'});if(j.ok)gotTree(j)}catch(e){}}
+async function freshTree(){if(!endpoint||!token)return;try{const j=await api({action:'tree'});if(j.ok){gotTree(j);livedLabel();if(!$('livedList').hidden)drawLived()}}catch(e){}}
 $('myTree').onclick=()=>{focus=tree.me;open.clear();openTree();scrollTo(0,0)};
 const options=(id,none,list)=>$(id).replaceChildren(new Option(none,''),...list.map(i=>{const x=byId(i),y=years(x);return new Option(x.name+(x.maiden?', born '+x.maiden:'')+(y?' ('+y+')':''),i)}));
 const everyone=()=>tree.people.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>x.id);
 // Leaves out anyone whose own dates, or close family's, show they lived too long ago to be signing in.
 function longAgo(i){const now=new Date().getFullYear(),b=yr(byId(i).born),k=relatives(i),old=(l,n)=>l.some(o=>yr(byId(o).born)<now-n);
   return b?b<now-108:old(k.kids,85)||old(k.sibs,108)||old(k.partners,108)||old(k.parents,150)||(k.partners.length>0&&k.partners.some(o=>old(relatives(o).sibs,108)))}
-function claim(){const free=everyone().filter(i=>!byId(i).taken&&!byId(i).died&&!longAgo(i));
+function claim(){$('claimSkip').hidden=!joining;const free=everyone().filter(i=>!byId(i).taken&&!byId(i).died&&!longAgo(i));
   $('claimList').replaceChildren(...free.map(i=>{const x=byId(i),b=el('button',x.name,'wide'),y=years(x);if(y)b.append(' ('+y+')');b.onclick=()=>treeSave(null,{action:'treeMe',id:i});return b}));
   if(!free.length)$('claimList').append(el('p',tree.people.length?'Everyone in the tree has been matched to someone already.':'The tree is empty. Start it with yourself, then add your family.'));
   $('cName').value=(data.me&&data.me.name)||'';$('cLink').hidden=!tree.people.length;$('cRel').required=$('cTo').required=!!tree.people.length;options('cTo','Choose a person',everyone());show('claim')}
-function treeSave(btn,o,then){submit(btn||'claimBtn',o,j=>{gotTree(j);if(then)then(j);else{focus=tree.me;openTree()}})}
+function treeSave(btn,o,then){submit(btn||'claimBtn',o,j=>{gotTree(j);if(then)then(j);else if(joining){home();askLived()}else{focus=tree.me;openTree()}})}
 $('claimForm').onsubmit=e=>{e.preventDefault();treeSave('claimBtn',{action:'treeAdd',self:true,name:$('cName').value,rel:$('cRel').value,to:$('cTo').value,also:[]})};
 function showPerson(id){person=id;const x=byId(id),k=relatives(id);$('pName').textContent=x.name;const out=[];
   if(x.maiden)out.push(el('p','Last name at birth: '+x.maiden));if(years(x))out.push(el('p',(x.born?'Born '+x.born:'')+(x.born&&x.died?', ':'')+(x.died?'Died '+x.died:'')));
   if(x.notes)out.push(el('p',x.notes,'story'));
+  if(x.places&&x.places.list.length){const d=el('div');d.append(el('p',(id===tree.me?"Where I've lived":'Where '+first(x.name)+' has lived')+':'));x.places.list.forEach((z,n)=>{const q=el('p'),b=el('button',locText(z),'link'),w=housemates(id,n);b.type='button';b.onclick=()=>goPlace(z);q.append(b,el('small',livedText(x.places.list,n)+(w.length?', with '+names(w):'')));q.lastChild.style.cssText='display:block;color:var(--soft)';d.append(q)});d.style.marginBottom='14px';out.push(d)}
   for(const [t,l] of [['Parents',k.parents],['Married to or partner of',k.partners],['Brothers and sisters',k.sibs],['Children',k.kids]])if(l.length){const d=el('p',t+': ');for(const i of l){const b=el('button',byId(i).name,'link');b.type='button';b.onclick=()=>showPerson(i);d.append(b)}out.push(d)}
   $('pFacts').replaceChildren(...out);$('pTell').textContent='Tell a story about '+first(x.name);
   const all=groups(),about=all.filter(g=>g.people.includes(id)),told=x.teller?all.filter(g=>g.who===x.teller&&!about.includes(g)):[],sec=[];
@@ -1015,7 +1162,7 @@ $('kForm').onsubmit=e=>{e.preventDefault();const pick=kin.edit?'':$('kPick').val
     for(const [x,l] of [[a,la],[q,lb]])if(x&&x.mine&&l&&l!==splitName(x.name).last)later.push({action:'treeEdit',id:x.id,born:x.born,died:x.died,notes:x.notes||'',...rename(x.name,x.maiden,l)})}
   treeSave('kBtn',{action:'treeAdd',...o,existing:pick,rel:kin.rel,to:person,other:kin.rel==='child'?$('kOther').value:'',also:[...$('kChecks').querySelectorAll('input:checked')].map(c=>c.value)},async j=>{let missed=false;for(const e of later)try{const z=await api(e);if(z.ok)gotTree(z);else missed=true}catch(x){missed=true}open.add(person);if(!byId(focus))focus=person;openTree();say((pick?byId(pick).name:o.name.trim())+' is in the tree.'+(missed?" One last name didn't save. Open that person and tap Fix or add details.":''))})};
 $('kRemove').onclick=()=>{if(confirm('Remove '+byId(person).name+' from the tree? Their family stays, but the lines through them will be gone.'))treeSave('kRemove',{action:'treeRemove',id:person},()=>{if(focus===person)focus=null;openTree()})};
-$('goListen').onclick=()=>{stories();show('listen');load()};
+$('goListen').onclick=()=>{if($('home').hidden===false)$('find').value='';stories();show('listen');load()};
 
 /* ---------- sign in ---------- */
 let ticket='';
@@ -1027,7 +1174,7 @@ async function submit(btn,o,ok){say('');$(btn).disabled=true;try{const j=await a
 $('loginForm').onsubmit=e=>{e.preventDefault();submit('loginBtn',{action:'login',email:$('email').value,password:$('pw').value},j=>{ticket=j.ticket;$('pw').value='';$('otp').value='';show('code');$('otp').focus()})};
 $('codeForm').onsubmit=e=>{e.preventDefault();submit('codeBtn',{action:'verify',ticket,code:$('otp').value.trim()},async j=>{token=j.token;store.set('token',token);await load();flush();freshTree();freshPhotos();if(!$('code').hidden)home()})};
 $('again').onclick=()=>{say('');show('login')};
-$('out').onclick=()=>{api({action:'signout'}).catch(()=>{});token='';store.set('token','');store.set('data','');store.set('tree','');tree=null;photos=[];focus=null;open.clear();data.keep=null;data.me=null;who='';store.set('teller','');show('login')};
+$('out').onclick=()=>{api({action:'signout'}).catch(()=>{});token='';store.set('token','');store.set('data','');store.set('tree','');store.set('lived','');store.set('askedLived','');store.set('askedClaim','');lived=null;joining=false;data.places=undefined;tree=null;photos=[];focus=null;open.clear();data.keep=null;data.me=null;who='';store.set('teller','');show('login')};
 
 /* ---------- recording ---------- */
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -1126,15 +1273,15 @@ $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f
 
 /* ---------- sending to Google Drive ---------- */
 const b64=blob=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=()=>no(f.error);f.readAsDataURL(blob)});
-async function flush(){if(endpoint&&!token)gate();if(sending)return;sending=true;let trouble=false;
+async function flush(){if(endpoint&&!token)gate();sendLived();if(sending)return;sending=true;let trouble=false;
   try{local=await allRecs();
     for(const r of local)if(r.status!=='pending'&&(!cur||cur.r.id!==r.id)&&Date.now()-r.updated>15000){r.status='pending';await putRec(r)} // rescued after a crash or closed tab
     for(const r of local.filter(x=>x.status==='pending').sort((a,b)=>(a.kind==='place')-(b.kind==='place'))){
       if(!endpoint||!token)break;status('Sending a story...');
-      if(r.kind==='place'){let j;try{j=await api({action:'place',who:r.who,qid:r.qid,story:r.story,year:r.year,month:r.month,guess:r.guess,chapter:r.chapter,title:r.title,people:r.people})}catch(e){trouble=true;break}
+      if(r.kind==='place'){let j;try{j=await api({action:'place',who:r.who,qid:r.qid,story:r.story,year:r.year,month:r.month,guess:r.guess,chapter:r.chapter,title:r.title,people:r.people,loc:r.loc})}catch(e){trouble=true;break}
         if(!j.ok){if(j.error==='signin'){trouble=true;break}
           if(j.error==='notyours'||j.error==='fields'||(j.error==='missing'&&!(await allRecs()).some(x=>x.kind!=='place'&&keyOf(x)===r.key)))await drop(r.id);else trouble=true;continue}
-        for(const s of data.stories)if(keyOf(s)===r.key)Object.assign(s,{year:r.year,month:r.month,guess:r.guess,chapter:r.chapter,title:r.title,people:r.people||[]});store.set('data',JSON.stringify(data));
+        for(const s of data.stories)if(keyOf(s)===r.key)Object.assign(s,{year:r.year,month:r.month,guess:r.guess,chapter:r.chapter,title:r.title,people:r.people||[],loc:r.loc||s.loc||{}});store.set('data',JSON.stringify(data));
         const again=(await allRecs()).find(x=>x.id===r.id);if(again&&again.rev===r.rev)await drop(r.id);continue}
       if(r.kind==='text'){let j;try{j=await api({action:'write',id:r.id,who:r.who,qid:r.qid,question:r.question,chapter:r.chapter,people:r.people,text:r.text,started:r.started})}catch(e){trouble=true;break}
         if(!j.ok){trouble=true;if(j.error==='signin')break;continue}
@@ -1152,12 +1299,13 @@ async function flush(){if(endpoint&&!token)gate();if(sending)return;sending=true
 function status(t){$('status').textContent=t}
 async function load(){if(!endpoint||!token)return;try{const j=await api({action:'load'});if(!j.ok)return;
   const had=JSON.stringify([data.stories,data.members,data.keep]);
-  data={people:j.people,chapters:j.chapters||DEFAULT_CHAPTERS,questions:j.questions,answered:j.answered,stories:j.stories,members:j.members,me:j.me,keep:j.keep};store.set('data',JSON.stringify(data));
+  data={people:j.people,chapters:j.chapters||DEFAULT_CHAPTERS,questions:j.questions,answered:j.answered,stories:j.stories,members:j.members,me:j.me,keep:j.keep,places:j.places};store.set('data',JSON.stringify(data));
   if(cur)return;if(!data.me||!data.me.relation){rels();return show('me')}
   const fresh=had!==JSON.stringify([data.stories,data.members,data.keep]);
   if(!$('code').hidden)home();else if(!$('listen').hidden){if(fresh)stories()}else if(!$('family').hidden){if(fresh)members()}
   else if(!$('safe').hidden){if(fresh)keep()}else if(!$('home').hidden)$('goKeep').hidden=!data.keep;
-}catch(e){}}
+
+  join()}catch(e){}}
 if(endpoint&&!token)show('login');else home();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 load().then(flush).then(()=>{freshTree();freshPhotos()});addEventListener('online',flush);setInterval(flush,30000);
