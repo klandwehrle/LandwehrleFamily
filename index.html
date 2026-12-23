@@ -171,12 +171,12 @@ dialog{border:0;border-radius:14px;padding:16px;width:min(720px,94vw);max-height
 <section id="person" hidden><p class="q head" style="min-height:0;margin-bottom:12px" id="pName"></p><div id="pFace"></div><div class="facts" id="pFacts"></div>
   <button class="primary" id="pTell"></button><button class="wide" id="pPhoto">Add photos</button><div id="pPics"></div><div id="pStories"></div>
   <button class="wide" id="pView"></button><h2>Add their</h2><div class="grid" id="pAdd"></div>
-  <button class="wide" id="pEdit">Fix their name or dates</button><button class="wide quiet" id="pBack">Back to the tree</button></section>
+  <button class="wide" id="pEdit">Fix or add details</button><button class="wide quiet" id="pBack">Back to the tree</button></section>
 
 <section id="kinForm" hidden><p class="q head" style="min-height:0" id="kHead"></p><form id="kForm">
   <label id="kPickBox">Already in the tree?<select id="kPick"></select></label>
   <div id="kNew"><label>Name<input id="kName" maxlength="80" autocomplete="off"></label><label>Maiden name, if they have one<input id="kMaiden" maxlength="60" autocomplete="off"></label>
-  <div class="two"><label>Year born<input id="kBorn" maxlength="20" autocomplete="off"></label><label>Year died<input id="kDied" maxlength="20" autocomplete="off"></label></div><p>Leave blank anything you don't know. "About 1920" is fine.</p></div>
+  <div class="two"><label>Year born<input id="kBorn" maxlength="20" autocomplete="off"></label><label>Year died<input id="kDied" maxlength="20" autocomplete="off"></label></div><p>Leave blank anything you don't know. "About 1920" is fine.</p><label>What we know about them<textarea id="kNotes" maxlength="7500" style="min-height:150px;margin-top:6px;font-weight:400" placeholder="Where they lived, their work, who they were"></textarea></label></div>
   <label id="kOtherBox">Other parent<select id="kOther"></select></label>
   <div id="kChecks"></div>
   <button class="primary" id="kBtn">Save</button></form><button class="wide" id="kRemove">Remove from the tree</button><button class="wide quiet" id="kBack">Go back</button></section>
@@ -801,6 +801,7 @@ $('passBtn').onclick=()=>{const on=!data.keep.passed;if(!confirm(on?'Email the o
 let tree=null,focus=null,open=new Set(),person=null,kin=null;
 try{tree=JSON.parse(store.get('tree'))}catch(e){}
 const byId=id=>tree.people.find(x=>x.id===id);
+const yr=s=>Number((String(s||'').match(/\d{4}/)||[])[0])||NaN; // also reads "about 1838"
 const uniq=l=>[...new Set(l)];
 function relatives(id){const x=byId(id),ps=tree.people;if(!x)return{parents:[],partners:[],kids:[],sibs:[]};
   const parents=x.parents.filter(byId);
@@ -817,14 +818,14 @@ const names=l=>{const n=l.map(i=>first(byId(i).name));return n.length<2?n.join('
 const years=x=>x.born||x.died?(x.born||'?')+(x.died?' to '+x.died:''):'';
 function genName(g){const me=focus===tree.me;if(g===0)return me?'My generation':first(byId(focus).name)+"'s generation";
   if(g===1)return 'Children, nieces and nephews';if(g===2)return 'Grandchildren';if(g>2)return 'Great-'.repeat(g-2)+'grandchildren';
-  if(g===-1)return 'Parents, aunts and uncles';return 'Great-'.repeat(-g-2).replace(/-G/g,'-g')+(g<-2?'grandparents':'Grandparents')}
+  if(g===-1)return 'Parents, aunts and uncles';const n=-g-2;return n<1?'Grandparents':n===1?'Great-grandparents':n===2?'Great-great-grandparents':n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th')+' great-grandparents'}
 let told=new Map();
 function drawTree(){told=new Map();for(const g of groups())for(const i of g.people)told.set(i,(told.get(i)||0)+1);const v=visible(),gen=new Map([[focus,0]]),queue=[focus];
   while(queue.length){const id=queue.shift(),k=relatives(id),g=gen.get(id);for(const [l,d] of [[k.partners,0],[k.parents,-1],[k.sibs,0],[k.kids,1]])for(const o of l)if(v.has(o)&&!gen.has(o)){gen.set(o,g+d);queue.push(o)}}
   const order=[...gen.keys()],out=[],place=new Map();
   for(const g of uniq([...gen.values()]).sort((a,b)=>a-b)){const row=order.filter(i=>gen.get(i)===g),used=new Set(),boxes=new Map();
     const shown=i=>byId(i).parents.filter(q=>gen.has(q)),rank=i=>Math.min(99999,...shown(i).map(q=>place.has(q)?place.get(q):99999));
-    row.sort((a,b)=>(shown(b).length>0)-(shown(a).length>0)||rank(a)-rank(b)||(parseInt(byId(a).born)||9999)-(parseInt(byId(b).born)||9999));
+    row.sort((a,b)=>(shown(b).length>0)-(shown(a).length>0)||rank(a)-rank(b)||(yr(byId(a).born)||9999)-(yr(byId(b).born)||9999));
     for(const i of row){if(used.has(i))continue;const unit=[i],q=[i];used.add(i);while(q.length)for(const o of relatives(q.shift()).partners)if(!used.has(o)&&gen.get(o)===g){used.add(o);unit.push(o);q.push(o)}
       const both=g<0&&unit.filter(u=>shown(u).length).length>1,ps=shown(i),kids=order.filter(o=>gen.get(o)===g+1&&byId(o).parents.some(x=>unit.includes(x)));
       const key=both||!ps.length?'u'+i:ps.slice().sort().join(),label=both?'':ps.length?'Children of '+names(ps):kids.length?'Parents of '+names(kids):'';
@@ -849,7 +850,10 @@ async function freshTree(){if(!endpoint||!token)return;try{const j=await api({ac
 $('myTree').onclick=()=>{focus=tree.me;open.clear();openTree();scrollTo(0,0)};
 const options=(id,none,list)=>$(id).replaceChildren(new Option(none,''),...list.map(i=>{const x=byId(i),y=years(x);return new Option(x.name+(y?' ('+y+')':''),i)}));
 const everyone=()=>tree.people.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>x.id);
-function claim(){const free=everyone().filter(i=>!byId(i).taken&&!byId(i).died);
+// Leaves out anyone whose own dates, or close family's, show they lived too long ago to be signing in.
+function longAgo(i){const now=new Date().getFullYear(),b=yr(byId(i).born),k=relatives(i),old=(l,n)=>l.some(o=>yr(byId(o).born)<now-n);
+  return b?b<now-108:old(k.kids,85)||old(k.sibs,108)||old(k.partners,108)||old(k.parents,150)||(k.partners.length>0&&k.partners.some(o=>old(relatives(o).sibs,108)))}
+function claim(){const free=everyone().filter(i=>!byId(i).taken&&!byId(i).died&&!longAgo(i));
   $('claimList').replaceChildren(...free.map(i=>{const x=byId(i),b=el('button',x.name,'wide'),y=years(x);if(y)b.append(' ('+y+')');b.onclick=()=>treeSave(null,{action:'treeMe',id:i});return b}));
   if(!free.length)$('claimList').append(el('p',tree.people.length?'Everyone in the tree has been matched to someone already.':'The tree is empty. Start it with yourself, then add your family.'));
   $('cName').value=(data.me&&data.me.name)||'';$('cLink').hidden=!tree.people.length;$('cRel').required=$('cTo').required=!!tree.people.length;options('cTo','Choose a person',everyone());show('claim')}
@@ -857,6 +861,7 @@ function treeSave(btn,o,then){submit(btn||'claimBtn',o,j=>{gotTree(j);if(then)th
 $('claimForm').onsubmit=e=>{e.preventDefault();treeSave('claimBtn',{action:'treeAdd',self:true,name:$('cName').value,rel:$('cRel').value,to:$('cTo').value,also:[]})};
 function showPerson(id){person=id;const x=byId(id),k=relatives(id);$('pName').textContent=x.name;const out=[];
   if(x.maiden)out.push(el('p','Born '+x.maiden));if(years(x))out.push(el('p',(x.born?'Born '+x.born:'')+(x.born&&x.died?', ':'')+(x.died?'Died '+x.died:'')));
+  if(x.notes)out.push(el('p',x.notes,'story'));
   for(const [t,l] of [['Parents',k.parents],['Married to or partner of',k.partners],['Brothers and sisters',k.sibs],['Children',k.kids]])if(l.length){const d=el('p',t+': ');for(const i of l){const b=el('button',byId(i).name,'link');b.type='button';b.onclick=()=>showPerson(i);d.append(b)}out.push(d)}
   $('pFacts').replaceChildren(...out);$('pTell').textContent='Tell a story about '+first(x.name);
   const all=groups(),about=all.filter(g=>g.people.includes(id)),told=x.teller?all.filter(g=>g.who===x.teller&&!about.includes(g)):[],sec=[];
@@ -868,7 +873,7 @@ $('pTell').onclick=()=>{if(!tellers().includes(who))who=myName();ownPeople=[pers
 $('pView').onclick=()=>{focus=person;open.clear();openTree()};$('pBack').onclick=()=>{say('');openTree()};
 function check(value,text){const l=el('label','','check'),c=el('input');c.type='checkbox';c.checked=true;c.value=value;l.append(c,text);return l}
 function addKin(rel){const x=byId(person),k=relatives(person);kin={rel};$('kHead').textContent='Add '+first(x.name)+"'s "+{parent:'parent',partner:'spouse or partner',sibling:'brother or sister',child:'child'}[rel];
-  for(const i of ['kName','kMaiden','kBorn','kDied'])$(i).value='';
+  for(const i of ['kName','kMaiden','kBorn','kDied','kNotes'])$(i).value='';
   $('kPickBox').hidden=false;options('kPick','No, someone new',everyone().filter(i=>i!==person&&!around(person).includes(i)));$('kNew').hidden=false;
   $('kOtherBox').hidden=rel!=='child';if(rel==='child'){options('kOther','Not in the tree, or not sure',k.partners);if(k.partners.length===1)$('kOther').value=k.partners[0]}
   const c=[];if(rel==='parent'){for(const i of k.parents)c.push(check('partner:'+i,'Married to or partner of '+byId(i).name));for(const i of k.sibs)if(relatives(i).parents.length===1)c.push(check('parent:'+i,'Also the parent of '+byId(i).name))}
@@ -876,10 +881,10 @@ function addKin(rel){const x=byId(person),k=relatives(person);kin={rel};$('kHead
   $('kChecks').replaceChildren(...c);$('kRemove').hidden=true;say('');show('kinForm')}
 $('kPick').onchange=()=>{$('kNew').hidden=!!$('kPick').value};
 $('pEdit').onclick=()=>{const x=byId(person);kin={edit:true};$('kHead').textContent='Fix '+x.name;$('kPick').value='';$('kPickBox').hidden=$('kOtherBox').hidden=true;$('kNew').hidden=false;$('kChecks').replaceChildren();
-  $('kName').value=x.name;$('kMaiden').value=x.maiden;$('kBorn').value=x.born;$('kDied').value=x.died;$('kRemove').hidden=false;say('');show('kinForm')};
+  $('kName').value=x.name;$('kMaiden').value=x.maiden;$('kBorn').value=x.born;$('kDied').value=x.died;$('kNotes').value=x.notes||'';$('kRemove').hidden=false;say('');show('kinForm')};
 $('kBack').onclick=()=>showPerson(person);
 $('kForm').onsubmit=e=>{e.preventDefault();const pick=kin.edit?'':$('kPick').value;if(!pick&&!$('kName').value.trim())return say('Please type their name.');
-  const o={name:$('kName').value,maiden:$('kMaiden').value,born:$('kBorn').value,died:$('kDied').value};
+  const o={name:$('kName').value,maiden:$('kMaiden').value,born:$('kBorn').value,died:$('kDied').value,notes:$('kNotes').value};
   if(kin.edit)return treeSave('kBtn',{action:'treeEdit',id:person,...o},()=>showPerson(person));
   treeSave('kBtn',{action:'treeAdd',...o,existing:pick,rel:kin.rel,to:person,other:kin.rel==='child'?$('kOther').value:'',also:[...$('kChecks').querySelectorAll('input:checked')].map(c=>c.value)},j=>{open.add(person);if(!byId(focus))focus=person;openTree();say((pick?byId(pick).name:o.name.trim())+' is in the tree.')})};
 $('kRemove').onclick=()=>{if(confirm('Remove '+byId(person).name+' from the tree? Their family stays, but the lines through them will be gone.'))treeSave('kRemove',{action:'treeRemove',id:person},()=>{if(focus===person)focus=null;openTree()})};
