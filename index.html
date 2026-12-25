@@ -103,7 +103,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;padding:0;mar
   <label>Town or city<input id="sTown" maxlength="80" autocomplete="off"></label>
   <div class="two"><label>State or region<input id="sState" maxlength="60" autocomplete="off"></label><label>Country<input id="sCountry" maxlength="60" autocomplete="off"></label></div>
   <label>Chapter<select id="chapter"></select></label>
-  <div id="aboutBox"><label>Who is in this story?<select id="aboutPick"></select></label><div id="aboutList"></div></div>
+  <div id="aboutBox"><label>Who is in this story?<select id="aboutPick"></select></label><div id="aboutList"></div><p class="none" id="aboutHint" style="margin-bottom:16px"></p></div>
   <label>Title for the book, if you'd like one<input id="bookTitle" maxlength="120" autocomplete="off"></label>
   <button class="primary">Save</button></form><button class="wide" id="placePics">Add photos to this story</button><div id="placeThumbs"></div><button class="wide" id="skipPlace">Skip for now</button></section>
 
@@ -123,6 +123,9 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;padding:0;mar
   <p class="note">Don't worry about spelling. It can be fixed later.</p>
   <button class="primary" id="saveText">Save my story</button><button class="wide" id="leaveText">Go back</button>
 </section>
+
+<section id="whom" hidden><p class="q head" style="min-height:0;margin-bottom:12px" id="wHead"></p><p id="wWhy"></p><div id="wPick"></div><p class="none" id="wGap" style="margin-bottom:12px"></p><div id="wAdd"></div>
+  <button class="primary" id="wGo" style="margin-top:12px"></button></section>
 
 <section id="after" hidden>
   <p class="q head" style="min-height:0">Your story is saved. Want to add your voice?</p>
@@ -213,9 +216,9 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;padding:0;mar
 <section id="livedList" hidden><p class="q head" style="min-height:0;margin-bottom:14px">Where I've lived</p><div id="shared"></div><button class="wide" id="lNow">Add where I live now</button><p id="livedNone" class="none"></p><div id="livedItems" class="line"></div>
   <button class="wide" id="lMore">Add where I lived before that</button><button class="primary" style="margin-top:12px" id="lDone">Done</button></section>
 
-<section id="listen" hidden><div class="tabs"><button id="byChapter">Chapter</button><button id="byYear">Year</button><button id="byPlace">Place</button></div><label style="margin:14px 0 0">Search<input id="find" type="search" autocomplete="off" placeholder="A town, a name or any word"></label><p id="noStories">No stories yet. The first one will show up here.</p><div id="stories"></div></section>
+<section id="listen" hidden><div class="tabs"><button id="byChapter">Chapter</button><button id="byYear">Year</button><button id="byPlace">Place</button></div><div class="tabs" id="scope" hidden style="margin:12px 0 0"><button id="mineOnly">My family</button><button id="allOfUs">Everyone</button></div><label style="margin:14px 0 0">Search<input id="find" type="search" autocomplete="off" placeholder="A town, a name or any word"></label><p id="noStories">No stories yet. The first one will show up here.</p><div id="stories"></div><div id="wider"></div></section>
 
-<section id="family" hidden><ol id="members"></ol><h2>Add someone</h2><form id="addForm">
+<section id="family" hidden><ol id="members"></ol><p id="askKeeper" hidden></p><h2 id="addHead">Add someone</h2><form id="addForm">
   <label>Their name<input id="newName" autocomplete="off" maxlength="60" required></label>
   <label>Their email<input id="newEmail" type="email" autocomplete="off" autocapitalize="none" required></label>
   <label><span class="rel"></span><select id="newRel" required></select></label>
@@ -236,427 +239,498 @@ const DEFAULT_QUESTIONS=[
   "id": "m01",
   "for": "Both",
   "text": "Tell me about your grandparents. What do you remember about being in their house?",
-  "chapter": "Where We Come From"
+  "chapter": "Where We Come From",
+  "about": "grandparents"
  },
  {
   "id": "m02",
   "for": "Both",
   "text": "Where did our family come from, and how did we end up here?",
-  "chapter": "Where We Come From"
+  "chapter": "Where We Come From",
+  "about": ""
  },
  {
   "id": "m03",
   "for": "Both",
   "text": "Describe your mother. What did she look like, and what did she always say?",
-  "chapter": "Where We Come From"
+  "chapter": "Where We Come From",
+  "about": "mother"
  },
  {
   "id": "m04",
   "for": "Both",
   "text": "Describe your father. What did his hands, his voice or his work tell you about him?",
-  "chapter": "Where We Come From"
+  "chapter": "Where We Come From",
+  "about": "father"
  },
  {
   "id": "m05",
   "for": "Both",
   "text": "What family story was told over and over when you were young?",
-  "chapter": "Where We Come From"
+  "chapter": "Where We Come From",
+  "about": ""
  },
  {
   "id": "m06",
   "for": "Both",
   "text": "How did your parents choose your name?",
-  "chapter": "Where We Come From"
+  "chapter": "Where We Come From",
+  "about": "me, parents"
  },
  {
   "id": "m07",
   "for": "Both",
   "text": "What is the very first thing you can remember?",
-  "chapter": "Childhood"
+  "chapter": "Childhood",
+  "about": ""
  },
  {
   "id": "m08",
   "for": "Both",
   "text": "Walk me through the front door of the house you grew up in. What do we see, hear and smell?",
-  "chapter": "Childhood"
+  "chapter": "Childhood",
+  "about": ""
  },
  {
   "id": "m09",
   "for": "Both",
   "text": "Take me through one ordinary day when you were about eight.",
-  "chapter": "Childhood"
+  "chapter": "Childhood",
+  "about": ""
  },
  {
   "id": "m10",
   "for": "Both",
   "text": "Who did you play with, and what did you get into trouble for?",
-  "chapter": "Childhood"
+  "chapter": "Childhood",
+  "about": ""
  },
  {
   "id": "m11",
   "for": "Both",
   "text": "Tell me about a holiday from your childhood that you can still picture.",
-  "chapter": "Childhood"
+  "chapter": "Childhood",
+  "about": ""
  },
  {
   "id": "m12",
   "for": "Both",
   "text": "What was hard about being a kid in your family?",
-  "chapter": "Childhood"
+  "chapter": "Childhood",
+  "about": ""
  },
  {
   "id": "m13",
   "for": "Both",
   "text": "Was there a teacher, neighbor or relative who changed things for you?",
-  "chapter": "Childhood"
+  "chapter": "Childhood",
+  "about": ""
  },
  {
   "id": "m14",
   "for": "Both",
   "text": "Who were you at sixteen? What did you wear, listen to and care about?",
-  "chapter": "Teenage Years"
+  "chapter": "Teenage Years",
+  "about": ""
  },
  {
   "id": "m15",
   "for": "Both",
   "text": "Tell me about learning to drive, or your first car.",
-  "chapter": "Teenage Years"
+  "chapter": "Teenage Years",
+  "about": ""
  },
  {
   "id": "m16",
   "for": "Both",
   "text": "Tell me about a night with your friends you never told your parents about.",
-  "chapter": "Teenage Years"
+  "chapter": "Teenage Years",
+  "about": ""
  },
  {
   "id": "m17",
   "for": "Both",
   "text": "Who was your first crush or first heartbreak?",
-  "chapter": "Teenage Years"
+  "chapter": "Teenage Years",
+  "about": ""
  },
  {
   "id": "m18",
   "for": "Both",
   "text": "What was your first job, and what did you do with the money?",
-  "chapter": "Teenage Years"
+  "chapter": "Teenage Years",
+  "about": ""
  },
  {
   "id": "m19",
   "for": "Both",
   "text": "What did you think your life was going to look like?",
-  "chapter": "Teenage Years"
+  "chapter": "Teenage Years",
+  "about": ""
  },
  {
   "id": "m20",
   "for": "Both",
   "text": "Tell me about the day you left home.",
-  "chapter": "Young Adulthood"
+  "chapter": "Young Adulthood",
+  "about": ""
  },
  {
   "id": "m21",
   "for": "Both",
   "text": "Where did you live first on your own, and what was it like?",
-  "chapter": "Young Adulthood"
+  "chapter": "Young Adulthood",
+  "about": ""
  },
  {
   "id": "m22",
   "for": "Both",
   "text": "What was happening in the world then, and how did it touch your life?",
-  "chapter": "Young Adulthood"
+  "chapter": "Young Adulthood",
+  "about": ""
  },
  {
   "id": "m23",
   "for": "Both",
   "text": "Tell me about a time you were broke, lost or in over your head.",
-  "chapter": "Young Adulthood"
+  "chapter": "Young Adulthood",
+  "about": ""
  },
  {
   "id": "m24",
   "for": "Both",
   "text": "Who were your people in those years?",
-  "chapter": "Young Adulthood"
+  "chapter": "Young Adulthood",
+  "about": ""
  },
  {
   "id": "m25",
   "for": "Both",
   "text": "What is a chance you took, or one you wish you had taken?",
-  "chapter": "Young Adulthood"
+  "chapter": "Young Adulthood",
+  "about": ""
  },
  {
   "id": "m26",
   "for": "Both",
   "text": "How did you two meet? Start with where you were standing.",
-  "chapter": "Love and Marriage"
+  "chapter": "Love and Marriage",
+  "about": "me, spouse"
  },
  {
   "id": "m27",
   "for": "Both",
   "text": "When did you know this was the person for you?",
-  "chapter": "Love and Marriage"
+  "chapter": "Love and Marriage",
+  "about": "me, spouse"
  },
  {
   "id": "m28",
   "for": "Both",
   "text": "Tell me about the proposal.",
-  "chapter": "Love and Marriage"
+  "chapter": "Love and Marriage",
+  "about": "me, spouse"
  },
  {
   "id": "m29",
   "for": "Both",
   "text": "Tell me about your wedding day, including what went wrong.",
-  "chapter": "Love and Marriage"
+  "chapter": "Love and Marriage",
+  "about": "me, spouse"
  },
  {
   "id": "m30",
   "for": "Both",
   "text": "What was your first home together like?",
-  "chapter": "Love and Marriage"
+  "chapter": "Love and Marriage",
+  "about": "me, spouse"
  },
  {
   "id": "m31",
   "for": "Both",
   "text": "What was the hardest thing you two got through, and how did you do it?",
-  "chapter": "Love and Marriage"
+  "chapter": "Love and Marriage",
+  "about": "me, spouse"
  },
  {
   "id": "m32",
   "for": "Both",
   "text": "How did you end up in the work you did?",
-  "chapter": "Career"
+  "chapter": "Career",
+  "about": ""
  },
  {
   "id": "m33",
   "for": "Both",
   "text": "Tell me about your first day on the job.",
-  "chapter": "Career"
+  "chapter": "Career",
+  "about": ""
  },
  {
   "id": "m34",
   "for": "Both",
   "text": "Who taught you the most at work, and what did they teach you?",
-  "chapter": "Career"
+  "chapter": "Career",
+  "about": ""
  },
  {
   "id": "m35",
   "for": "Both",
   "text": "Tell me about the best day you ever had at work.",
-  "chapter": "Career"
+  "chapter": "Career",
+  "about": ""
  },
  {
   "id": "m36",
   "for": "Both",
   "text": "Tell me about a day at work you would rather forget.",
-  "chapter": "Career"
+  "chapter": "Career",
+  "about": ""
  },
  {
   "id": "m37",
   "for": "Both",
   "text": "What did your work cost you, and what did it give you?",
-  "chapter": "Career"
+  "chapter": "Career",
+  "about": ""
  },
  {
   "id": "m38",
   "for": "Both",
   "text": "Tell me about the day you found out you were going to be a parent.",
-  "chapter": "Raising Kids"
+  "chapter": "Raising Kids",
+  "about": ""
  },
  {
   "id": "m39",
   "for": "Both",
   "text": "Tell me about the day each of us was born.",
-  "chapter": "Raising Kids"
+  "chapter": "Raising Kids",
+  "about": "children"
  },
  {
   "id": "m40",
   "for": "Both",
   "text": "What was a normal evening like when we were little?",
-  "chapter": "Raising Kids"
+  "chapter": "Raising Kids",
+  "about": "children"
  },
  {
   "id": "m41",
   "for": "Both",
   "text": "Tell me about each of us as a kid. What did we do that was so like us?",
-  "chapter": "Raising Kids"
+  "chapter": "Raising Kids",
+  "about": "children"
  },
  {
   "id": "m42",
   "for": "Both",
   "text": "What is a time one of us really scared you?",
-  "chapter": "Raising Kids"
+  "chapter": "Raising Kids",
+  "about": "one child"
  },
  {
   "id": "m43",
   "for": "Both",
   "text": "Tell me about a family trip that didn't go as planned.",
-  "chapter": "Raising Kids"
+  "chapter": "Raising Kids",
+  "about": ""
  },
  {
   "id": "m44",
   "for": "Both",
   "text": "What did you get right as a parent, and what would you do differently?",
-  "chapter": "Raising Kids"
+  "chapter": "Raising Kids",
+  "about": ""
  },
  {
   "id": "m45",
   "for": "Both",
   "text": "What is one decision that changed the whole direction of your life?",
-  "chapter": "Turning Points"
+  "chapter": "Turning Points",
+  "about": ""
  },
  {
   "id": "m46",
   "for": "Both",
   "text": "Tell me about the hardest year you ever had, and what got you through it.",
-  "chapter": "Turning Points"
+  "chapter": "Turning Points",
+  "about": ""
  },
  {
   "id": "m47",
   "for": "Both",
   "text": "Tell me about someone you lost and still miss.",
-  "chapter": "Turning Points"
+  "chapter": "Turning Points",
+  "about": ""
  },
  {
   "id": "m48",
   "for": "Both",
   "text": "When were you most afraid?",
-  "chapter": "Turning Points"
+  "chapter": "Turning Points",
+  "about": ""
  },
  {
   "id": "m49",
   "for": "Both",
   "text": "Tell me about a time someone showed you kindness you never forgot.",
-  "chapter": "Turning Points"
+  "chapter": "Turning Points",
+  "about": ""
  },
  {
   "id": "m50",
   "for": "Both",
   "text": "What was it like to watch us grow up and leave home?",
-  "chapter": "Grandkids and Later Years"
+  "chapter": "Grandkids and Later Years",
+  "about": "children"
  },
  {
   "id": "m51",
   "for": "Both",
   "text": "Tell me about becoming a grandparent, or the kind you hope to be.",
-  "chapter": "Grandkids and Later Years"
+  "chapter": "Grandkids and Later Years",
+  "about": ""
  },
  {
   "id": "m52",
   "for": "Both",
   "text": "What do you enjoy now that you never had time for before?",
-  "chapter": "Grandkids and Later Years"
+  "chapter": "Grandkids and Later Years",
+  "about": ""
  },
  {
   "id": "m53",
   "for": "Both",
   "text": "What does a perfect ordinary day look like to you now?",
-  "chapter": "Grandkids and Later Years"
+  "chapter": "Grandkids and Later Years",
+  "about": ""
  },
  {
   "id": "m54",
   "for": "Both",
   "text": "What did you worry about that turned out not to matter?",
-  "chapter": "What I've Learned"
+  "chapter": "What I've Learned",
+  "about": ""
  },
  {
   "id": "m55",
   "for": "Both",
   "text": "What do you believe in most, and where did that come from?",
-  "chapter": "What I've Learned"
+  "chapter": "What I've Learned",
+  "about": ""
  },
  {
   "id": "m56",
   "for": "Both",
   "text": "What would you tell yourself at twenty?",
-  "chapter": "What I've Learned"
+  "chapter": "What I've Learned",
+  "about": ""
  },
  {
   "id": "m57",
   "for": "Both",
   "text": "What are you proudest of?",
-  "chapter": "What I've Learned"
+  "chapter": "What I've Learned",
+  "about": ""
  },
  {
   "id": "m58",
   "for": "Both",
   "text": "What do you want the family who haven't been born yet to know about you?",
-  "chapter": "What I've Learned"
+  "chapter": "What I've Learned",
+  "about": ""
  },
  {
   "id": "m59",
   "for": "Both",
   "text": "Say your full name, today's date and where you're sitting right now.",
-  "chapter": "In Their Own Voice"
+  "chapter": "In Their Own Voice",
+  "about": ""
  },
  {
   "id": "m60",
   "for": "Both",
   "text": "Tell your favorite joke, the way you always tell it.",
-  "chapter": "In Their Own Voice"
+  "chapter": "In Their Own Voice",
+  "about": ""
  },
  {
   "id": "m61",
   "for": "Both",
   "text": "Sing or hum a song you used to sing to us, or one you love.",
-  "chapter": "In Their Own Voice"
+  "chapter": "In Their Own Voice",
+  "about": ""
  },
  {
   "id": "m62",
   "for": "Both",
   "text": "Say good night the way you used to when we were little.",
-  "chapter": "In Their Own Voice"
+  "chapter": "In Their Own Voice",
+  "about": ""
  },
  {
   "id": "m63",
   "for": "Both",
   "text": "Say each person's name in the family, and one thing you love about them.",
-  "chapter": "In Their Own Voice"
+  "chapter": "In Their Own Voice",
+  "about": ""
  },
  {
   "id": "m64",
   "for": "Both",
   "text": "Tell me how to make the family recipe that should never be lost.",
-  "chapter": "In Their Own Voice"
+  "chapter": "In Their Own Voice",
+  "about": ""
  },
  {
   "id": "m65",
   "for": "Family",
   "text": "What is your favorite memory with {parents}?",
-  "chapter": "Family Memories"
+  "chapter": "Family Memories",
+  "about": "parents asked about"
  },
  {
   "id": "m66",
   "for": "Family",
   "text": "What is a story about {parents} that always makes you laugh?",
-  "chapter": "Family Memories"
+  "chapter": "Family Memories",
+  "about": "parents asked about"
  },
  {
   "id": "m67",
   "for": "Family",
   "text": "What did {parents} teach you, on purpose or by accident?",
-  "chapter": "Family Memories"
+  "chapter": "Family Memories",
+  "about": "parents asked about"
  },
  {
   "id": "m68",
   "for": "Family",
   "text": "What do you remember about {parents}' house when you were a kid?",
-  "chapter": "Family Memories"
+  "chapter": "Family Memories",
+  "about": "parents asked about"
  },
  {
   "id": "m69",
   "for": "Family",
   "text": "Tell about a time {parents} were there when you needed them.",
-  "chapter": "Family Memories"
+  "chapter": "Family Memories",
+  "about": "parents asked about"
  },
  {
   "id": "m70",
   "for": "Family",
   "text": "What do you do today because of {parents}?",
-  "chapter": "Family Memories"
+  "chapter": "Family Memories",
+  "about": "parents asked about"
  },
  {
   "id": "m71",
   "for": "Family",
   "text": "What would you like {parents} to know?",
-  "chapter": "Family Memories"
+  "chapter": "Family Memories",
+  "about": "parents asked about"
  }
 ];
 const DEFAULT_CHAPTERS=["Where We Come From", "Childhood", "Teenage Years", "Young Adulthood", "Love and Marriage", "Career", "Raising Kids", "Turning Points", "Grandkids and Later Years", "What I've Learned", "In Their Own Voice", "Family Memories"];
@@ -727,7 +801,7 @@ function write(w){writing=w;$('q3').textContent=w.question;const d=store.get(dra
   $('draftNote').textContent=d&&d!==w.text?'Picked up where you left off.':'Your words are kept on this phone as you type.';$('title').textContent=w.who===myName()?'My story':w.who+"'s story";say('');show('write')}
 $('writeBtn').onclick=()=>{const q=now(),same=x=>x.who===who&&x.qid===q.id;
   const had=local.find(x=>x.kind==='text'&&same(x))||data.stories.find(x=>x.kind==='text'&&x.mine&&same(x)); // carry on with the same story, not a second one
-  write({id:had?had.id:crypto.randomUUID(),who,qid:q.id,question:q.text,chapter:q.chapter||'',people:q.people||[],text:had?had.text:'',started:had&&(had.started||new Date(had.when).toISOString()),back:'ask'})};
+  write({id:had?had.id:crypto.randomUUID(),who,qid:q.id,question:q.text,chapter:q.chapter||'',people:q.people||tagsFor(q,who),text:had?had.text:'',started:had&&(had.started||new Date(had.when).toISOString()),back:'ask'})};
 $('text').oninput=()=>{if(writing)store.set(draftKey(writing),$('text').value)};
 $('leaveText').onclick=()=>writing.back==='listen'?$('goListen').onclick():ask();
 $('saveText').onclick=async()=>{const w=writing,text=$('text').value.trim();if(!text)return say('Write a few words first.');
@@ -750,7 +824,7 @@ function groups(){const m=new Map();for(const s of allStories()){const k=keyOf(s
   for(const g of m.values())g.can=g.parts[g.parts.length-1].mine; // the first part decides whose story it is
   for(const x of local)if(x.kind==='place'&&m.has(x.key))Object.assign(m.get(x.key),{year:x.year,month:x.month,guess:x.guess,chapter:x.chapter,title:x.title,people:x.people||[],loc:x.loc||{}});
   return [...m.values()]}
-function drawAbout(){const on=placing.people;$('aboutBox').hidden=!tree||!tree.people.length;if($('aboutBox').hidden)return;
+function drawAbout(){const on=placing.people,w=placing.g.who;$('aboutHint').hidden=!!on.length||!tellerId(w);$('aboutHint').textContent="If you don't choose anyone, this story will be about "+(w===myName()?'you':w)+'.';$('aboutBox').hidden=!tree||!tree.people.length;if($('aboutBox').hidden)return;
   options('aboutPick',on.length?'Add someone else':'Choose from the family tree',everyone().filter(i=>!on.includes(i)));
   $('aboutList').replaceChildren(...on.filter(byId).map(i=>{const b=el('button',byId(i).name+' \u00d7');b.type='button';b.setAttribute('aria-label','Take '+byId(i).name+' off this story');b.onclick=()=>{placing.people=on.filter(x=>x!==i);drawAbout()};return b}))}
 $('aboutPick').onchange=()=>{if($('aboutPick').value)placing.people=[...placing.people,$('aboutPick').value];drawAbout()};
@@ -764,7 +838,47 @@ function placeHint(){const b=$('sHint'),y=Number($('year').value);b.hidden=true;
   const n=l.findIndex((z,i)=>{const from=z.born?b0:z.year,to=endOf(l,i);return from&&from<=y&&(to?y<=to:i===0)});if(n<0)return;
   b.textContent='Use '+locText(l[n])+', where '+(w===myName()?'you':w)+' lived then';b.onclick=()=>{setLoc('s',l[n]);b.hidden=true};b.hidden=false}
 $('year').addEventListener('input',placeHint);for(const i of ['sTown','sState','sCountry'])$(i).addEventListener('input',placeHint);
-function placeOr(s,then){const g=groups().find(x=>x.key===keyOf(s));if(!g||g.year||!g.can)then();else place(g,then)}
+/* ---------- who a question is about, worked out from the family tree ---------- */
+const DEFAULT_ABOUT=new Map(DEFAULT_QUESTIONS.map(q=>[q.id,q.about||'']));
+const aboutKinds=qid=>{const q=data.questions.find(x=>x.id===qid);if(!q)return [];return (q.about===undefined?DEFAULT_ABOUT.get(qid)||'':q.about).toLowerCase().split(',').map(s=>s.trim()).filter(Boolean)};
+// For one kind of relative: who is known, whether the teller has to say which one, and who could still be added.
+function relativesFor(kind,id){const k=relatives(id),x=byId(id),of=i=>i===id?'':first(byId(i).name)+"'s ",out={ids:[],pick:'',adds:[],gap:''},me=id===tree.me,your=me?'your ':first(x.name)+"'s ";
+  const add=(rel,to,label)=>out.adds.push({rel,to,label});
+  if(kind==='me')out.ids=[id];
+  else if(kind==='parents'||kind==='mother'||kind==='father'){out.ids=k.parents;if(kind!=='parents')out.pick='Which one is '+your+kind+'?';if(k.parents.length<2)add('parent',id,'Add '+your+(kind==='parents'?'parent':kind));if(!k.parents.length||kind==='parents'&&k.parents.length<2)out.gap=k.parents.length?'Only one parent is in the family tree so far.':(me?'Your':your.trim())+' parents are not in the family tree yet.'}
+  else if(kind==='grandparents'){out.ids=uniq(k.parents.flatMap(i=>byId(i).parents.filter(byId)));if(k.parents.length<2)add('parent',id,'Add '+your+'parent');for(const i of k.parents)if(byId(i).parents.filter(byId).length<2)add('parent',i,'Add '+of(i)+'parent');
+    if(!k.parents.length)out.gap='To add '+your+'grandparents, start with '+your+'parents.';else if(!out.ids.length)out.gap=(me?'Your':your.trim())+' grandparents are not in the family tree yet.';else if(out.ids.length<4)out.gap=out.ids.length+' of '+your+'4 grandparents '+(out.ids.length===1?'is':'are')+' in the family tree so far.'}
+  else if(kind==='spouse'){out.ids=k.partners;if(k.partners.length>1)out.pick='Who is this about?';if(!k.partners.length){add('partner',id,'Add '+your+'spouse or partner');out.gap=(me?'Your':your.trim())+' spouse or partner is not in the family tree yet.'}}
+  else if(kind==='children'||kind==='one child'){out.ids=k.kids;if(kind==='one child'&&k.kids.length>1)out.pick='Which one is this about?';if(!k.kids.length){add('child',id,'Add '+your+'child');out.gap=(me?'Your':your.trim())+' children are not in the family tree yet.'}}
+  else if(kind==='brothers and sisters'){out.ids=k.sibs;if(!k.sibs.length&&k.parents.length){add('sibling',id,'Add '+your+'brother or sister');out.gap='No brothers or sisters are in the family tree yet.'}}
+  else if(kind==='parents asked about'){ // the couple this whole collection is about, as seen by whoever is answering
+    const named=tree.people.filter(q=>q.teller&&data.people.includes(q.teller)).map(q=>q.id),rel=me&&data.me?data.me.relation:'';
+    if(named.length)out.ids=named;else if(rel==='Son'||rel==='Daughter')return relativesFor('parents',id);
+    else if(rel==='Grandchild'){const g=relativesFor('grandparents',id);if(g.ids.length>2)g.pick='Which grandparents is this about?';return g}
+    else if(/in-law/.test(rel))out.ids=uniq(k.partners.flatMap(i=>byId(i).parents.filter(byId)))}
+  return out}
+// Tags that need no question asked. Saved with the story from the start, so skipping the next screens never loses them.
+function tagsFor(q,w){const id=tellerId(w);if(!id)return [];const l=aboutKinds(q.id).map(k=>relativesFor(k,id));return uniq(l.filter(z=>!z.pick).flatMap(z=>z.ids))}
+let kinBack=null,whom=null;
+function askWhom(s,then){const g=groups().find(x=>x.key===keyOf(s)),kinds=g?aboutKinds(g.qid):[];if(!tree||!g||!g.can||!kinds.length||g.parts.length>1)return then();
+  const id=tellerId(g.who);if(!id&&g.who!==myName())return then();
+  if(id){const l=kinds.map(k=>relativesFor(k,id));if(!l.some(z=>z.pick&&z.ids.length||z.gap))return then()}
+  whom={g,then,kinds,on:new Set(g.people),seen:new Set(g.people)};drawWhom()}
+function drawWhom(){const id=tellerId(whom.g.who),mine=whom.g.who===myName();$('wHead').textContent='Who is this story about?';$('wAdd').replaceChildren();$('wPick').replaceChildren();$('wGap').textContent='';say('');
+  const btn=(label,go)=>{const b=el('button',label,'wide');b.onclick=()=>{kinBack=m=>{drawWhom();if(m)say(m)};go()};$('wAdd').append(b)};
+  if(!id){$('wWhy').textContent='Your story is saved. Pick yourself in the family tree, and the right people can be tagged for you.';btn('Find me in the family tree',()=>claim());$('wGo').textContent='Not now';return show('whom')}
+  const l=whom.kinds.map(k=>relativesFor(k,id)),known=uniq(l.flatMap(z=>z.ids)),pick=l.map(z=>z.pick).filter(Boolean)[0];
+  for(const z of l)for(const i of z.ids)if(!whom.seen.has(i)){whom.seen.add(i);if(!z.pick||z.ids.length===1&&whom.added)whom.on.add(i)}
+  $('wWhy').textContent=pick&&known.length?'Your story is saved. '+pick:'Your story is saved.'+(known.length?' These people will be tagged. Take off anyone it isn\u2019t about.':'');
+  $('wPick').replaceChildren(...known.map(i=>{const c=check(i,byId(i).name+(years(byId(i))?' ('+years(byId(i))+')':'')),box=c.firstChild;box.checked=whom.on.has(i);box.onchange=()=>{box.checked?whom.on.add(i):whom.on.delete(i);goText()};return c}));
+  $('wGap').textContent=l.map(z=>z.gap).filter(Boolean).join(' ')+(l.some(z=>z.gap)&&!known.length?' Would you like to add them now?':'');
+  const done=new Set();for(const a of l.flatMap(z=>z.adds))if(!done.has(a.label)){done.add(a.label);btn(a.label,()=>{whom.added=true;person=a.to;addKin(a.rel)})}
+  const goText=()=>{$('wGo').textContent=whom.on.size?'Continue':known.length?'Continue without tagging anyone':'Not now'};goText();show('whom')}
+$('wGo').onclick=async()=>{const {g,then,on}=whom,people=[...on];kinBack=null;
+  if(JSON.stringify(people.slice().sort())!==JSON.stringify((g.people||[]).slice().sort()))try{await putRec({id:'place|'+g.key,key:g.key,kind:'place',rev:crypto.randomUUID(),who:g.who,qid:g.qid||'',story:g.id,year:g.year||0,month:g.month||0,guess:!!g.guess,chapter:g.chapter||'',title:g.title||'',people,loc:g.loc||{},status:'pending',updated:Date.now()});local=await allRecs();flush()}catch(e){return say("That didn't save. Please try again.")}
+  whom=null;say('');then()};
+function placeOr(s,then){askWhom(s,()=>placeNow(s,then))}
+function placeNow(s,then){const g=groups().find(x=>x.key===keyOf(s));if(!g||g.year||!g.can)then();else place(g,then)}
 $('skipPlace').onclick=()=>{say('');placing.then()};
 $('placeForm').onsubmit=async e=>{e.preventDefault();const {g,then}=placing,year=Number($('year').value)||0,month=Number($('month').value)||0;
   if(year&&(year<1800||year>new Date().getFullYear()))return say('That year looks off. Please check it.');
@@ -772,7 +886,7 @@ $('placeForm').onsubmit=async e=>{e.preventDefault();const {g,then}=placing,year
   try{await putRec({id:'place|'+g.key,key:g.key,kind:'place',rev:crypto.randomUUID(),who:g.who,qid:g.qid||'',story:g.id,year,month,guess:!!year&&$('guess').checked,chapter:$('chapter').value,title:$('bookTitle').value.replace(/\s+/g,' ').trim(),people:placing.people,loc:getLoc('s'),status:'pending',updated:Date.now()});
     local=await allRecs();say('');flush();then()}catch(x){say("That didn't save. Please try again.")}};
 
-const home=()=>{say('');for(const i of ['goListen','goFamily','goTree','out'])$(i).hidden=!endpoint;$('goKeep').hidden=!data.keep;$('goLived').hidden=!endpoint||data.places===undefined;livedLabel();show('home')};
+const home=()=>{say('');kinBack=null;for(const i of ['goListen','goFamily','goTree','out'])$(i).hidden=!endpoint;$('goKeep').hidden=!data.keep;$('goLived').hidden=!endpoint||data.places===undefined;livedLabel();show('home')};
 $('listBtn').onclick=home;$('goRec').onclick=start;$('goList').onclick=list;
 
 /* ---------- family and listening ---------- */
@@ -780,10 +894,12 @@ const RELS=['Son','Daughter','Grandchild','Great-grandchild','Son-in-law or daug
 function rels(){const names=data.people.join(' and ');for(const s of document.querySelectorAll('.rel'))s.textContent='Relationship to '+names;
   for(const id of ['myRel','newRel'])if(!$(id).options.length){$(id).add(new Option('Choose one',''));for(const x of RELS)$(id).add(id==='newRel'&&x===RELS[9]?new Option('Tells the stories','Storyteller'):new Option(x,x===RELS[9]?'Storyteller':x))}}
 function el(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n}
-function members(){rels();$('members').replaceChildren(...data.members.map(m=>{const li=el('li','','item');li.append(m.name||'Invited, not signed in yet',el('small',m.relation||''));return li}))}
+function members(){rels();$('members').replaceChildren(...data.members.map(m=>{const li=el('li','','item');li.append(m.name||'Invited, not signed in yet',el('small',[m.relation,m.keeper?'keeper':''].filter(Boolean).join(', ')));return li}));
+  const may=!!data.keep,ks=data.members.filter(m=>m.keeper&&m.name).map(m=>m.name);$('addForm').hidden=$('addHead').hidden=!may;$('askKeeper').hidden=may;$('askKeeper').textContent='To invite someone new, ask a keeper'+(ks.length?': '+ks.join(', '):'')+'.'}
 $('goFamily').onclick=()=>{members();show('family');load()};
-$('meForm').onsubmit=e=>{e.preventDefault();submit('meBtn',{action:'me',name:$('myName').value,relation:$('myRel').value},j=>{data.me=j.me;store.set('data',JSON.stringify(data));home();join()})};
-$('addForm').onsubmit=e=>{e.preventDefault();const n=$('newName').value.trim();submit('addBtn',{action:'add',name:n,email:$('newEmail').value,relation:$('newRel').value},j=>{data.members=j.members;$('addForm').reset();members();
+const nameTaken=(n,own)=>{const k=plainText(n).trim(),same=data.members.filter(m=>plainText(m.name).trim()===k).length;return same>(own&&data.me&&plainText(data.me.name).trim()===k?1:0)};
+$('meForm').onsubmit=e=>{e.preventDefault();if(nameTaken($('myName').value,true))return say('Someone here already goes by that name. Please add your last name or an initial.');submit('meBtn',{action:'me',name:$('myName').value,relation:$('myRel').value},j=>{data.me=j.me;store.set('data',JSON.stringify(data));home();join()})};
+$('addForm').onsubmit=e=>{e.preventDefault();const n=$('newName').value.trim();if(nameTaken(n))return say('Someone here already goes by that name. Please add a last name or an initial.');submit('addBtn',{action:'add',name:n,email:$('newEmail').value,relation:$('newRel').value},j=>{data.members=j.members;$('addForm').reset();members();
   say(n+(j.mailed?' is added, and the link is on its way.':" is added, but the email didn't send. Please send them the link yourself."));scrollTo(0,0)})};
 let view=store.get('view')||'chapter';
 for(const [b,v] of [['byChapter','chapter'],['byYear','year'],['byPlace','place']])$(b).onclick=()=>{view=v;store.set('view',v);stories()};
@@ -792,11 +908,29 @@ const plainText=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 // Every word must be found. "WA" also finds Washington.
 function finder(){const words=plainText($('find').value).replace(/[,.]/g,' ').split(/\s+/).filter(Boolean);return text=>{const t=plainText(text);return words.every(w=>{const st=STATES.find(x=>x[0]===w);return st?t.includes(st[1].toLowerCase())||new RegExp('\\b'+w+'\\b').test(t):t.includes(w)})}}
 const fullLoc=l=>[l.town,l.state,l.country].filter(Boolean).join(' ');
-const storyText=g=>[g.title,g.question,g.who,g.chapter,g.year||'',fullLoc(g.loc),...g.parts.map(s=>s.text||''),...(tree?g.people.filter(byId).map(i=>byId(i).name+' '+byId(i).maiden):[])].join(' ');
-function goPlace(l){view='place';store.set('view',view);$('find').value=[l.town,l.state,l.country===US&&l.state?'':l.country].filter(Boolean).join(' ');stories();show('listen')}
-function byPlaceList(all,ok){const m=new Map(),at=l=>{const k=locKey(l);if(!m.has(k))m.set(k,{loc:l,homes:[],stories:[]});return m.get(k)},none=[];
+const storyText=g=>[g.title,g.question,g.who,g.chapter,g.year||'',fullLoc(g.loc),...g.parts.map(s=>s.text||''),...(tree?aboutOf(g).map(i=>byId(i).name+' '+byId(i).maiden):[])].join(' ');
+/* Whose stories open first: the signed-in person's own family, from grandparents to nieces and nephews.
+   Told by family: always shown. Told by someone who married in, or by anyone else: shown only when it is about this family. */
+const tellerId=w=>{if(!tree)return '';if(w===myName()&&byId(tree.me))return tree.me;const x=tree.people.find(q=>q.teller===w);return x?x.id:''};
+// Who a story is about. With nobody tagged, it is about the person telling it.
+const aboutOf=g=>{if(!tree)return [];const l=g.people.filter(byId);if(l.length)return l;const t=tellerId(g.who);return t?[t]:[]};
+let scope=store.get('scope')||'mine';
+function myFamily(){const me=tree&&tree.me&&byId(tree.me);if(!me)return null;const core=new Set([me.id]),wed=new Set(),k=relatives(me.id);
+  const down=i=>{if(core.has(i)&&i!==me.id)return;core.add(i);relatives(i).kids.forEach(down)};
+  down(me.id);k.partners.forEach(i=>core.add(i));k.sibs.forEach(down);
+  for(const q of k.parents)relatives(q).sibs.forEach(i=>core.add(i));
+  const up=i=>{if(core.has(i))return;core.add(i);relatives(i).parents.forEach(up)};k.parents.forEach(up); // and everyone further back in a direct line
+  for(const i of core)if(!k.partners.includes(i))for(const w of relatives(i).partners)if(!core.has(w))wed.add(w);
+  return {core,wed}}
+function isOurs(g,f){if(!f||g.who===myName())return true;const t=tellerId(g.who);
+  if(!t||f.core.has(t))return true; // a teller who isn't matched to the tree yet can't be sorted, so nothing is hidden
+  const about=aboutOf(g);if(about.some(i=>f.core.has(i)))return true;if(about.some(i=>!f.wed.has(i)))return false;
+  return about.length>0}
+$('mineOnly').onclick=()=>{scope='mine';store.set('scope',scope);stories()};$('allOfUs').onclick=()=>{scope='all';store.set('scope',scope);stories()};
+function goPlace(l){view='place';store.set('view',view);$('find').value=[l.town,l.state,l.country===US&&l.state?'':l.country].filter(Boolean).join(' ');stories();if(!$('stories').children.length&&$('wider').children.length){scope='all';stories()}show('listen')}
+function byPlaceList(all,ok,f){const m=new Map(),at=l=>{const k=locKey(l);if(!m.has(k))m.set(k,{loc:l,homes:[],stories:[]});return m.get(k)},none=[];
   for(const g of all)if(hasLoc(g.loc))at(g.loc).stories.push(g);else none.push(g);
-  if(tree)for(const x of tree.people)if(x.places)x.places.list.forEach((z,n)=>at(z).homes.push([x,n]));
+  if(tree)for(const x of tree.people)if(x.places)if(!f||f.core.has(x.id)||f.wed.has(x.id))x.places.list.forEach((z,n)=>at(z).homes.push([x,n]));
   const out=[];for(const q of [...m.values()].sort((a,b)=>locText(a.loc).localeCompare(locText(b.loc)))){const place=fullLoc(q.loc),here=ok(place),st=q.stories.filter(g=>here||ok(storyText(g))),homes=q.homes.filter(([x])=>here||ok(place+' '+x.name));if(!st.length&&!homes.length)continue;
     out.push(el('h2',locText(q.loc)));if(homes.length)out.push(el('p','Lived here: '+homes.sort((a,b)=>(a[0].places.list[a[1]].year||0)-(b[0].places.list[b[1]].year||0)).map(([x,n])=>x.name+' ('+livedText(x.places.list,n).replace(/^[A-Z]/,c=>c.toLowerCase())+')').join('; '),'livedAt'));
     if(st.length){const line=el('div','','line');line.append(...st.map(card));out.push(line)}else out.push(el('p','No stories from here yet','none'))}
@@ -804,8 +938,14 @@ function byPlaceList(all,ok){const m=new Map(),at=l=>{const k=locKey(l);if(!m.ha
 const dated=g=>g.year?(g.guess?'Around ':'')+(g.month?MONTHS[g.month-1]+' ':'')+g.year:'No date yet';
 function stories(){
   $('byChapter').setAttribute('aria-pressed',view!=='year'&&view!=='place');$('byPlace').setAttribute('aria-pressed',view==='place');$('byYear').setAttribute('aria-pressed',view==='year');
-  const ok=finder(),looking=!!$('find').value.trim(),every=groups().sort((a,b)=>(a.year||9999)-(b.year||9999)||(a.month||13)-(b.month||13)||a.when-b.when),all=every.filter(g=>!looking||ok(storyText(g))),parts=new Map();
-  if(view==='place'){const out=byPlaceList(every,ok);$('noStories').hidden=!!out.length;$('noStories').textContent=looking?'Nothing matches that search.':'No stories yet. The first one will show up here.';$('stories').replaceChildren(...out);return fillPics()}
+  const fam=myFamily(),ok=finder(),looking=!!$('find').value.trim(),whole=groups(),away=fam?whole.filter(g=>!isOurs(g,fam)):[];
+  const others=fam&&tree.people.some(x=>x.places&&!fam.core.has(x.id)&&!fam.wed.has(x.id)),only=scope!=='all'&&fam?fam:null;
+  $('scope').hidden=!away.length&&!others;$('mineOnly').setAttribute('aria-pressed',scope!=='all');$('allOfUs').setAttribute('aria-pressed',scope==='all');
+  const more=only?away.filter(g=>!looking||ok(storyText(g))).length:0;$('wider').replaceChildren();
+  if(more){const b=el('button','Show everyone','wide');b.onclick=()=>$('allOfUs').click();$('wider').append(el('p',more+(looking?' more match'+(more===1?'':'es'):more===1?' more story':' more stories')+' from the wider family.','none'),b);$('wider').firstChild.style.marginTop='28px'}
+  else if(!fam&&tree&&tree.people.length&&whole.length){const b=el('button','Find me in the family tree','wide');b.onclick=()=>claim();$('wider').append(el('p','Pick which one is you in the family tree, and this will open on your own family.','none'),b);$('wider').firstChild.style.marginTop='28px'}
+  const every=whole.filter(g=>!only||!away.includes(g)).sort((a,b)=>(a.year||9999)-(b.year||9999)||(a.month||13)-(b.month||13)||a.when-b.when),all=every.filter(g=>!looking||ok(storyText(g))),parts=new Map();
+  if(view==='place'){const out=byPlaceList(every,ok,only);$('noStories').hidden=!!out.length;$('noStories').textContent=looking?'Nothing matches that search.':'No stories yet. The first one will show up here.';$('stories').replaceChildren(...out);return fillPics()}
   $('noStories').textContent=looking?'Nothing matches that search.':'No stories yet. The first one will show up here.';
   if(view!=='year'&&!looking)for(const c of data.chapters)parts.set(c,[]);
   for(const g of all){const k=view==='year'?(g.year?Math.floor(g.year/10)*10+'s':'No date yet'):g.chapter||'Not in a chapter yet';if(!parts.has(k))parts.set(k,[]);parts.get(k).push(g)}
@@ -816,7 +956,7 @@ function card(g){const box=el('article','','item');box.append(el('small',dated(g
   box.append(gallery('story',g.key));
   for(const s of g.parts.filter(x=>x.text))box.append(words(s));
   for(const s of g.parts.filter(x=>x.kind!=='text'))box.append(s.waiting?el('p','A recording is waiting to send.','none'):player(s));
-  const about=tree?g.people.filter(byId):[];if(about.length){const d=el('p','About ');d.style.margin='10px 0 0';for(const i of about){const b=el('button',byId(i).name,'link');b.onclick=()=>showPerson(i);d.append(b)}box.append(d)}
+  const about=aboutOf(g);if(about.length){const d=el('p','About ');d.style.margin='10px 0 0';for(const i of about){const b=el('button',byId(i).name,'link');b.onclick=()=>showPerson(i);d.append(b)}box.append(d)}
   const b=el('button',g.year?'Change date, place or people':'Add a date, place or people','quiet');b.onclick=()=>place(g,()=>$('goListen').onclick());if(g.can){box.append(b);if(endpoint&&!g.parts.every(s=>s.waiting)){const a=el('button','Add photos','quiet');a.onclick=()=>addPhotos('story',g.key,a);box.append(a)}}
   if(data.keep&&!g.parts.some(s=>s.waiting)){const many=g.parts.length>1;
     if(many)for(const s of g.parts)box.append(eraser([s],s.kind==='text'?'Delete only the writing':'Delete only the recording ('+fmt(s.seconds)+')'));
@@ -903,7 +1043,7 @@ function housemates(id,n){const x=byId(id),l=x.places.list,z=l[n],all=new Set(z.
 async function join(){if(!endpoint||!token||$('home').hidden||data.places===undefined)return;if(data.places===null&&!store.get('askedLived')||!store.get('askedClaim'))await freshTree();if($('home').hidden)return;
   if(tree&&tree.people.length&&!byId(tree.me)&&!store.get('askedClaim')){store.set('askedClaim','1');joining=true;return claim()}askLived()}
 function askLived(){joining=false;if(data.places!==null||store.get('askedLived')||$('home').hidden)return;lived=readLived();if(lived.list.length||toConfirm().length){store.set('askedLived','1');showLived()}else ask1(0,'next')}
-$('claimSkip').onclick=()=>{home();askLived()};
+$('claimSkip').onclick=()=>{if(kinBack){const f=kinBack;kinBack=null;return f()}home();askLived()};
 const since=()=>document.querySelector('input[name=lSince]:checked').value;
 function ask1(n,how){step=n;mode=how;const x=how==='redo'?lived.list[n]:how==='next'?lived.list[n]:null,prev=how==='next'&&n?lived.list[n-1]:null,now=how==='redo'?isNow(lived.list,n):!n;say('');
   $('lHead').textContent=how==='redo'?'Change this place':prev?'Where did you live before '+(prev.town||locText(prev))+'?':'Where do you live now?';$('lWhy').hidden=!!prev||how==='redo';
@@ -982,7 +1122,7 @@ function genName(g){const me=focus===tree.me;if(g===0)return me?'My generation':
   if(g===1)return 'Children, nieces and nephews';if(g===2)return 'Grandchildren';if(g>2)return 'Great-'.repeat(g-2)+'grandchildren';
   if(g===-1)return 'Parents, aunts and uncles';const n=-g-2;return n<1?'Grandparents':n===1?'Great-grandparents':n===2?'Great-great-grandparents':n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th')+' great-grandparents'}
 let told=new Map();
-function drawTree(){told=new Map();for(const g of groups())for(const i of g.people)told.set(i,(told.get(i)||0)+1);const v=visible(),gen=new Map([[focus,0]]),queue=[focus];
+function drawTree(){told=new Map();for(const g of groups())for(const i of aboutOf(g))told.set(i,(told.get(i)||0)+1);const v=visible(),gen=new Map([[focus,0]]),queue=[focus];
   while(queue.length){const id=queue.shift(),k=relatives(id),g=gen.get(id);for(const [l,d] of [[k.partners,0],[k.parents,-1],[k.sibs,0],[k.kids,1]])for(const o of l)if(v.has(o)&&!gen.has(o)){gen.set(o,g+d);queue.push(o)}}
   const mineNow=focus===tree.me;$('treeHead').textContent=mineNow?'My family':byId(focus).name+"'s family";$('myTree').hidden=mineNow||!byId(tree.me);
   const list=treeView==='list';$('asTree').setAttribute('aria-pressed',!list);$('asList').setAttribute('aria-pressed',list);$('chart').hidden=list;$('treeBody').hidden=!list;
@@ -1099,18 +1239,18 @@ function gotTree(j){tree={people:j.people,me:j.me};store.set('tree',JSON.stringi
 $('goTree').onclick=async()=>{say('');joining=false;focus=null;cam=null;if(tree)openTree();else status('Getting the family tree...');
   try{const j=await api({action:'tree'});if(!j.ok)throw 0;const old=JSON.stringify(tree);gotTree(j);if(!$('home').hidden||(old!==JSON.stringify(tree)&&(!$('tree').hidden||!$('claim').hidden)))openTree()}
   catch(e){if(!tree&&token)say("Couldn't get the family tree. Check your internet and try again.")}status('')};
-async function freshTree(){if(!endpoint||!token)return;try{const j=await api({action:'tree'});if(j.ok){gotTree(j);livedLabel();if(!$('livedList').hidden)drawLived()}}catch(e){}}
+async function freshTree(){if(!endpoint||!token)return;try{const j=await api({action:'tree'});if(j.ok){gotTree(j);livedLabel();if(!$('livedList').hidden)drawLived();if(!$('listen').hidden&&!document.querySelector('#stories audio'))stories()}}catch(e){}}
 $('myTree').onclick=()=>{focus=tree.me;open.clear();openTree();scrollTo(0,0)};
 const options=(id,none,list)=>$(id).replaceChildren(new Option(none,''),...list.map(i=>{const x=byId(i),y=years(x);return new Option(x.name+(x.maiden?', born '+x.maiden:'')+(y?' ('+y+')':''),i)}));
 const everyone=()=>tree.people.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>x.id);
 // Leaves out anyone whose own dates, or close family's, show they lived too long ago to be signing in.
 function longAgo(i){const now=new Date().getFullYear(),b=yr(byId(i).born),k=relatives(i),old=(l,n)=>l.some(o=>yr(byId(o).born)<now-n);
   return b?b<now-108:old(k.kids,85)||old(k.sibs,108)||old(k.partners,108)||old(k.parents,150)||(k.partners.length>0&&k.partners.some(o=>old(relatives(o).sibs,108)))}
-function claim(){$('claimSkip').hidden=!joining;const free=everyone().filter(i=>!byId(i).taken&&!byId(i).died&&!longAgo(i));
+function claim(){$('claimSkip').hidden=!joining&&!kinBack;const free=everyone().filter(i=>!byId(i).taken&&!byId(i).died&&!longAgo(i));
   $('claimList').replaceChildren(...free.map(i=>{const x=byId(i),b=el('button',x.name,'wide'),y=years(x);if(y)b.append(' ('+y+')');b.onclick=()=>treeSave(null,{action:'treeMe',id:i});return b}));
   if(!free.length)$('claimList').append(el('p',tree.people.length?'Everyone in the tree has been matched to someone already.':'The tree is empty. Start it with yourself, then add your family.'));
   $('cName').value=(data.me&&data.me.name)||'';$('cLink').hidden=!tree.people.length;$('cRel').required=$('cTo').required=!!tree.people.length;options('cTo','Choose a person',everyone());show('claim')}
-function treeSave(btn,o,then){submit(btn||'claimBtn',o,j=>{gotTree(j);if(then)then(j);else if(joining){home();askLived()}else{focus=tree.me;openTree()}})}
+function treeSave(btn,o,then){submit(btn||'claimBtn',o,j=>{gotTree(j);if(then)then(j);else if(kinBack){const f=kinBack;kinBack=null;f()}else if(joining){home();askLived()}else{focus=tree.me;openTree()}})}
 $('claimForm').onsubmit=e=>{e.preventDefault();treeSave('claimBtn',{action:'treeAdd',self:true,name:$('cName').value,rel:$('cRel').value,to:$('cTo').value,also:[]})};
 function showPerson(id){person=id;const x=byId(id),k=relatives(id);$('pName').textContent=x.name;const out=[];
   if(x.maiden)out.push(el('p','Last name at birth: '+x.maiden));if(years(x))out.push(el('p',(x.born?'Born '+x.born:'')+(x.born&&x.died?', ':'')+(x.died?'Died '+x.died:'')));
@@ -1118,7 +1258,7 @@ function showPerson(id){person=id;const x=byId(id),k=relatives(id);$('pName').te
   if(x.places&&x.places.list.length){const d=el('div');d.append(el('p',(id===tree.me?"Where I've lived":'Where '+first(x.name)+' has lived')+':'));x.places.list.forEach((z,n)=>{const q=el('p'),b=el('button',locText(z),'link'),w=housemates(id,n);b.type='button';b.onclick=()=>goPlace(z);q.append(b,el('small',livedText(x.places.list,n)+(w.length?', with '+names(w):'')));q.lastChild.style.cssText='display:block;color:var(--soft)';d.append(q)});d.style.marginBottom='14px';out.push(d)}
   for(const [t,l] of [['Parents',k.parents],['Married to or partner of',k.partners],['Brothers and sisters',k.sibs],['Children',k.kids]])if(l.length){const d=el('p',t+': ');for(const i of l){const b=el('button',byId(i).name,'link');b.type='button';b.onclick=()=>showPerson(i);d.append(b)}out.push(d)}
   $('pFacts').replaceChildren(...out);$('pTell').textContent='Tell a story about '+first(x.name);
-  const all=groups(),about=all.filter(g=>g.people.includes(id)),told=x.teller?all.filter(g=>g.who===x.teller&&!about.includes(g)):[],sec=[];
+  const all=groups(),about=all.filter(g=>aboutOf(g).includes(id)),told=x.teller?all.filter(g=>g.who===x.teller&&!about.includes(g)):[],sec=[];
   for(const [t,l] of [['Stories about '+first(x.name),about],['Stories told by '+first(x.name),told]])if(l.length)sec.push(el('h2',t),...l.sort((a,b)=>(a.year||9999)-(b.year||9999)).map(card));
   $('pStories').replaceChildren(...sec);$('pFace').replaceChildren(face(id));$('pPics').replaceChildren(gallery('person',id));fillPics();$('pView').textContent=id===tree.me?'See my tree':'See the tree from '+first(x.name)+"'s side";
   $('pAdd').replaceChildren(...[['parent','Parent'],['partner','Spouse or partner'],['sibling','Brother or sister'],['child','Child']].map(([r,t])=>{const b=el('button',t);b.disabled=r==='parent'&&k.parents.length>1;b.onclick=()=>addKin(r);return b}));
@@ -1151,7 +1291,7 @@ function addKin(rel){const x=byId(person),k=relatives(person);kin={rel};$('kHead
 $('kPick').onchange=()=>{$('kNew').hidden=!!$('kPick').value;drawLast()};
 $('pEdit').onclick=()=>{const x=byId(person);kin={edit:true};$('kHead').textContent='Fix '+x.name;$('kPick').value='';$('kPickBox').hidden=$('kOtherBox').hidden=true;$('kNew').hidden=false;$('kChecks').replaceChildren();
   $('kName').value=x.name;$('kMaiden').value=x.maiden;$('kBorn').value=x.born;$('kDied').value=x.died;$('kNotes').value=x.notes||'';$('kLast').replaceChildren();drawUse();$('kRemove').hidden=false;say('');show('kinForm')};
-$('kBack').onclick=()=>showPerson(person);
+$('kBack').onclick=()=>{if(kinBack){const f=kinBack;kinBack=null;return f()}showPerson(person)};
 $('kForm').onsubmit=e=>{e.preventDefault();const pick=kin.edit?'':$('kPick').value;if(!pick&&!$('kName').value.trim())return say('Please type their name.');
   const o={name:$('kName').value,maiden:$('kMaiden').value,born:$('kBorn').value,died:$('kDied').value,notes:$('kNotes').value};
   if(kin.edit)return treeSave('kBtn',{action:'treeEdit',id:person,...o},()=>showPerson(person));
@@ -1160,7 +1300,7 @@ $('kForm').onsubmit=e=>{e.preventDefault();const pick=kin.edit?'':$('kPick').val
     for(const s of $('kLast').querySelectorAll('select'))if(s.value==='*'&&!s.nextElementSibling.value.trim())return say('Please type the last name, or choose one from the list.');
     if(!pick&&lb&&lb!==splitName(o.name).last)Object.assign(o,rename(o.name,o.maiden,lb));
     for(const [x,l] of [[a,la],[q,lb]])if(x&&x.mine&&l&&l!==splitName(x.name).last)later.push({action:'treeEdit',id:x.id,born:x.born,died:x.died,notes:x.notes||'',...rename(x.name,x.maiden,l)})}
-  treeSave('kBtn',{action:'treeAdd',...o,existing:pick,rel:kin.rel,to:person,other:kin.rel==='child'?$('kOther').value:'',also:[...$('kChecks').querySelectorAll('input:checked')].map(c=>c.value)},async j=>{let missed=false;for(const e of later)try{const z=await api(e);if(z.ok)gotTree(z);else missed=true}catch(x){missed=true}open.add(person);if(!byId(focus))focus=person;openTree();say((pick?byId(pick).name:o.name.trim())+' is in the tree.'+(missed?" One last name didn't save. Open that person and tap Fix or add details.":''))})};
+  treeSave('kBtn',{action:'treeAdd',...o,existing:pick,rel:kin.rel,to:person,other:kin.rel==='child'?$('kOther').value:'',also:[...$('kChecks').querySelectorAll('input:checked')].map(c=>c.value)},async j=>{let missed=false;for(const e of later)try{const z=await api(e);if(z.ok)gotTree(z);else missed=true}catch(x){missed=true}open.add(person);const back=kinBack;kinBack=null;if(!back){if(!byId(focus))focus=person;openTree()}(back||say)((pick?byId(pick).name:o.name.trim())+' is in the tree.'+(missed?" One last name didn't save. Open that person and tap Fix or add details.":''))})};
 $('kRemove').onclick=()=>{if(confirm('Remove '+byId(person).name+' from the tree? Their family stays, but the lines through them will be gone.'))treeSave('kRemove',{action:'treeRemove',id:person},()=>{if(focus===person)focus=null;openTree()})};
 $('goListen').onclick=()=>{if($('home').hidden===false)$('find').value='';stories();show('listen');load()};
 
@@ -1186,7 +1326,7 @@ $('rec').onclick=async()=>{
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}});
     await dbp;
     const q=now(),m=mimeType(),mr=new MediaRecorder(stream,Object.assign({audioBitsPerSecond:96000},m?{mimeType:m}:{}));
-    const r={id:crypto.randomUUID(),who,qid:q.id,question:q.text,chapter:q.chapter||'',people:q.people||[],mime:(mr.mimeType||m||'audio/mp4').split(';')[0],started:new Date().toISOString(),seconds:0,status:'recording',updated:Date.now()};
+    const r={id:crypto.randomUUID(),who,qid:q.id,question:q.text,chapter:q.chapter||'',people:q.people||tagsFor(q,who),mime:(mr.mimeType||m||'audio/mp4').split(';')[0],started:new Date().toISOString(),seconds:0,status:'recording',updated:Date.now()};
     cur={r,mr,stream,ms:0,since:Date.now(),writes:putRec(r),failed:false};const c=cur;
     c.writes.catch(()=>{c.failed=true});
     mr.ondataavailable=e=>{if(e.data.size){r.seconds=Math.round(elapsed(c)/1000);r.updated=Date.now();
@@ -1268,7 +1408,7 @@ $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f
   if(!mime)return say('That kind of file will not work here. Use an m4a, mp3 or wav recording.');if(f.size>34e6)return say('That recording is too big to send. Split it into shorter pieces first.');
   say('');const u=URL.createObjectURL(f),a=new Audio(),seconds=await new Promise(ok=>{a.onloadedmetadata=()=>ok(isFinite(a.duration)?Math.round(a.duration):0);a.onerror=()=>ok(-1);setTimeout(()=>ok(0),5000);a.src=u});URL.revokeObjectURL(u);
   if(seconds<0)return say("That file won't play here, so it wasn't added.");
-  const q=now(),r={id:crypto.randomUUID(),who,qid:q.id,question:q.text,chapter:q.chapter||'',people:q.people||[],mime,started:new Date().toISOString(),seconds,status:'pending',updated:Date.now()};
+  const q=now(),r={id:crypto.randomUUID(),who,qid:q.id,question:q.text,chapter:q.chapter||'',people:q.people||tagsFor(q,who),mime,started:new Date().toISOString(),seconds,status:'pending',updated:Date.now()};
   try{await addChunk(r.id,new Blob([await f.arrayBuffer()],{type:mime}));await putRec(r);local=await allRecs();placeOr(r,onward);flush()}catch(e){say("It couldn't be saved. Free up some space on this device and try again.")}};
 
 /* ---------- sending to Google Drive ---------- */
