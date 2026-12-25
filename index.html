@@ -69,6 +69,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;padding:0;mar
 .tabs button{padding-left:8px;padding-right:8px}.ask{border-color:#e3b341;background:#fffaf0}.ask h3{font-size:21px;line-height:1.3;margin:0 0 4px}.ask p{margin:0 0 4px}.ask .two input{margin-top:6px}.item>small{display:block}.item>button.link.at{display:block;margin:2px 0 6px;padding:4px 0;text-align:left}.item>button.quiet{padding-left:0;padding-right:0;margin-right:22px;min-height:46px}
 .livedAt{margin:0 0 12px;color:var(--soft)}
 #status{text-align:center;color:var(--soft);margin-top:28px}
+.card{display:block;width:100%;text-align:left;margin:0 0 10px;font-weight:600;color:var(--ink)}.card small{display:block;color:var(--soft);font-weight:400;font-size:17px;margin-top:2px}.card.nextUp{border-color:var(--blue);background:#e6eff6}.card.full small{color:#2f7d4f;font-weight:600}.bits{display:flex;gap:5px;margin-top:8px}.bits i{flex:1;height:7px;border-radius:4px;background:#d5dde4}.bits i.on{background:#2f7d4f}.ideas .card{font:600 21px/1.35 Georgia,"Times New Roman",serif;padding:16px 18px;margin-bottom:12px}#starter:not(:empty){margin:-8px 0 24px}#starter p{margin:0 0 8px;color:var(--soft)}#starter p.follow{color:var(--ink);font-weight:600;margin:4px 0 0}#starter button{min-height:48px;padding:8px 14px;margin:0 8px 8px 0;font-size:18px;text-align:left}#starter button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}#ask.lead .q{min-height:0;margin-bottom:22px;font-size:27px}
 </style>
 </head>
 <body>
@@ -88,7 +89,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;padding:0;mar
 <section id="who" hidden><p class="q head" style="min-height:0">Who is telling the story?</p><div id="people"></div></section>
 
 <section id="start" hidden><p class="q head" style="min-height:0" id="startQ"></p>
-  <button class="primary" id="ownBtn">Tell a story of my own</button><button class="wide" id="qBtn">Give me a question</button><button class="wide quiet" id="switch">I'm helping someone else tell theirs</button></section>
+  <button class="primary" id="ownBtn">Tell a story of my own</button><button class="wide" id="qBtn">Answer some questions</button><button class="wide quiet" id="switch">I'm helping someone else tell theirs</button></section>
 
 <section id="own" hidden><p class="q head" style="min-height:0">What is your story about?</p><form id="ownForm">
   <label>A few words is plenty<input id="ownTitle" maxlength="120" autocomplete="off" placeholder="The summer we bought the boat" required></label>
@@ -108,12 +109,12 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;padding:0;mar
   <button class="primary">Save</button></form><button class="wide" id="placePics">Add photos to this story</button><div id="placeThumbs"></div><button class="wide" id="skipPlace">Skip for now</button></section>
 
 <section id="ask" hidden>
-  <p class="count" id="count"></p><p class="q" id="q"></p>
+  <p class="count" id="count"></p><p class="q" id="q"></p><div id="starter"></div>
   <button id="rec">Record</button>
   <p class="note">Press the red button, then just talk. Take your time.</p>
   <button class="wide" id="writeBtn">Write it instead</button>
   <button class="wide quiet" id="fileBtn">Add a recording I already have</button><input type="file" id="file" accept="audio/*,.m4a,.mp3,.wav" hidden>
-  <div class="row" id="steps"><button id="prev">Back</button><button id="next">Skip</button></div>
+  <div class="row" id="steps"><button id="prev">Back</button><button id="next">Maybe later</button></div>
 </section>
 
 <section id="write" hidden>
@@ -130,7 +131,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;padding:0;mar
 <section id="after" hidden>
   <p class="q head" style="min-height:0">Your story is saved. Want to add your voice?</p>
   <p>Record a short clip telling the best part, or what made it so special. The family will hear it alongside your words.</p>
-  <button class="primary" id="clip">Record a short clip</button><button class="wide" id="noClip">Next question</button>
+  <button class="primary" id="clip">Record a short clip</button><button class="wide" id="noClip">Keep going</button>
 </section>
 
 <section id="live" hidden>
@@ -148,9 +149,18 @@ fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:600;padding:0;mar
   <button class="wide" id="redo">Record it over</button>
 </section>
 
+<section id="sets" hidden><p class="q head" style="min-height:0;margin-bottom:10px" id="setsHead"></p><p>Pick any set. Go in any order, and stop whenever you like.</p><div id="setItems"></div>
+  <button class="wide" id="surprise">Surprise me with three</button><button class="wide quiet" id="every">See every question</button></section>
+
+<section id="pick" hidden><p class="q head" style="min-height:0;margin-bottom:6px" id="pkHead"></p><p class="count" id="pkCount"></p><p id="pkWhy"></p><div id="pkItems"></div>
+  <button class="wide" id="pkMore">Show me different ones</button><button class="wide quiet" id="pkAll">See the whole set</button><button class="wide quiet" id="pkBack">All the sets</button></section>
+
+<section id="finished" hidden><p class="q head" style="min-height:0;margin-bottom:12px" id="fHead"></p><p id="fText"></p>
+  <button class="primary" id="fNext"></button><button class="wide" id="fSee">See them on the timeline</button><button class="wide" id="fDone">That's enough for today</button></section>
+
 <section id="list" hidden><div id="items"></div></section>
 
-<section id="home" hidden><button class="primary" id="goRec">Add a story</button><button class="wide" id="goListen">Our timeline</button><button class="wide" id="goTree">Family tree</button><button class="wide" id="goLived" hidden>Where I've lived</button><button class="wide" id="goList">See all questions</button><button class="wide" id="goFamily">Family members</button><button class="wide" id="goKeep" hidden>Keeping the stories safe</button><button class="wide" id="out">Sign out</button></section>
+<section id="home" hidden><button class="primary" id="goRec">Add a story</button><button class="wide" id="goListen">Our timeline</button><button class="wide" id="goTree">Family tree</button><button class="wide" id="goLived" hidden>Where I've lived</button><button class="wide" id="goList">Questions</button><button class="wide" id="goFamily">Family members</button><button class="wide" id="goKeep" hidden>Keeping the stories safe</button><button class="wide" id="out">Sign out</button></section>
 
 <section id="me" hidden><p class="q head" style="min-height:0">Tell the family who you are</p><form id="meForm">
   <label>Your name<input id="myName" autocomplete="name" maxlength="60" required></label>
@@ -240,500 +250,804 @@ const DEFAULT_QUESTIONS=[
   "for": "Both",
   "text": "Tell me about your grandparents. What do you remember about being in their house?",
   "chapter": "Where We Come From",
-  "about": "grandparents"
+  "about": "grandparents",
+  "set": "Where We Come From",
+  "start": ""
  },
  {
   "id": "m02",
   "for": "Both",
-  "text": "Where did our family come from, and how did we end up here?",
+  "text": "What do you know about where your family came from, and how they got here?",
   "chapter": "Where We Come From",
-  "about": ""
+  "about": "",
+  "set": "Where We Come From",
+  "start": ""
  },
  {
   "id": "m03",
   "for": "Both",
   "text": "Describe your mother. What did she look like, and what did she always say?",
   "chapter": "Where We Come From",
-  "about": "mother"
+  "about": "mother",
+  "set": "Where We Come From",
+  "start": "Finish: My mother always said"
  },
  {
   "id": "m04",
   "for": "Both",
   "text": "Describe your father. What did his hands, his voice or his work tell you about him?",
   "chapter": "Where We Come From",
-  "about": "father"
+  "about": "father",
+  "set": "Where We Come From",
+  "start": "Finish: When I think of my father, I picture"
  },
  {
   "id": "m05",
   "for": "Both",
   "text": "What family story was told over and over when you were young?",
   "chapter": "Where We Come From",
-  "about": ""
+  "about": "",
+  "set": "Where We Come From",
+  "start": "Finish: Nobody ever got tired of telling about the time"
  },
  {
   "id": "m06",
   "for": "Both",
   "text": "How did your parents choose your name?",
   "chapter": "Where We Come From",
-  "about": "me, parents"
+  "about": "me, parents",
+  "set": "More About Childhood",
+  "start": ""
  },
  {
   "id": "m07",
   "for": "Both",
   "text": "What is the very first thing you can remember?",
   "chapter": "Childhood",
-  "about": ""
+  "about": "",
+  "set": "Growing Up",
+  "start": ""
  },
  {
   "id": "m08",
   "for": "Both",
   "text": "Walk me through the front door of the house you grew up in. What do we see, hear and smell?",
   "chapter": "Childhood",
-  "about": ""
+  "about": "",
+  "set": "Start Here",
+  "start": ""
  },
  {
   "id": "m09",
   "for": "Both",
   "text": "Take me through one ordinary day when you were about eight.",
   "chapter": "Childhood",
-  "about": ""
+  "about": "",
+  "set": "Growing Up",
+  "start": "Choose: A school day / A summer day / A snowy day > Start from the moment you woke up."
  },
  {
   "id": "m10",
   "for": "Both",
   "text": "Who did you play with, and what did you get into trouble for?",
   "chapter": "Childhood",
-  "about": ""
+  "about": "",
+  "set": "Growing Up",
+  "start": "Choose: I got caught / I got away with it / Someone else got blamed > What happened?"
  },
  {
   "id": "m11",
   "for": "Both",
   "text": "Tell me about a holiday from your childhood that you can still picture.",
   "chapter": "Childhood",
-  "about": ""
+  "about": "",
+  "set": "More About Childhood",
+  "start": ""
  },
  {
   "id": "m12",
   "for": "Both",
   "text": "What was hard about being a kid in your family?",
   "chapter": "Childhood",
-  "about": ""
+  "about": "",
+  "set": "More About Childhood",
+  "start": ""
  },
  {
   "id": "m13",
   "for": "Both",
   "text": "Was there a teacher, neighbor or relative who changed things for you?",
   "chapter": "Childhood",
-  "about": ""
+  "about": "",
+  "set": "More About Childhood",
+  "start": "Finish: I might have turned out differently without"
  },
  {
   "id": "m14",
   "for": "Both",
   "text": "Who were you at sixteen? What did you wear, listen to and care about?",
   "chapter": "Teenage Years",
-  "about": ""
+  "about": "",
+  "set": "Teenage Years",
+  "start": "Choose: The rule follower / The troublemaker / The quiet one > Tell about a time that proves it."
  },
  {
   "id": "m15",
   "for": "Both",
   "text": "Tell me about learning to drive, or your first car.",
   "chapter": "Teenage Years",
-  "about": ""
+  "about": "",
+  "set": "Teenage Years",
+  "start": "Choose: It went fine / A few dents / A disaster > Tell about the drive you remember most."
  },
  {
   "id": "m16",
   "for": "Both",
   "text": "Tell me about a night with your friends you never told your parents about.",
   "chapter": "Teenage Years",
-  "about": ""
+  "about": "",
+  "set": "Teenage Years",
+  "start": ""
  },
  {
   "id": "m17",
   "for": "Both",
   "text": "Who was your first crush or first heartbreak?",
   "chapter": "Teenage Years",
-  "about": ""
+  "about": "",
+  "set": "Teenage Years",
+  "start": ""
  },
  {
   "id": "m18",
   "for": "Both",
   "text": "What was your first job, and what did you do with the money?",
   "chapter": "Teenage Years",
-  "about": ""
+  "about": "",
+  "set": "Teenage Years",
+  "start": ""
  },
  {
   "id": "m19",
   "for": "Both",
   "text": "What did you think your life was going to look like?",
   "chapter": "Teenage Years",
-  "about": ""
+  "about": "",
+  "set": "Starting Out",
+  "start": "Finish: At sixteen, I thought that by now I would be"
  },
  {
   "id": "m20",
   "for": "Both",
   "text": "Tell me about the day you left home.",
   "chapter": "Young Adulthood",
-  "about": ""
+  "about": "",
+  "set": "Starting Out",
+  "start": "Choose: Excited / Scared / Both > What did you take with you, and who said goodbye?"
  },
  {
   "id": "m21",
   "for": "Both",
   "text": "Where did you live first on your own, and what was it like?",
   "chapter": "Young Adulthood",
-  "about": ""
+  "about": "",
+  "set": "Starting Out",
+  "start": ""
  },
  {
   "id": "m22",
   "for": "Both",
   "text": "What was happening in the world then, and how did it touch your life?",
   "chapter": "Young Adulthood",
-  "about": ""
+  "about": "",
+  "set": "Places and Times",
+  "start": ""
  },
  {
   "id": "m23",
   "for": "Both",
   "text": "Tell me about a time you were broke, lost or in over your head.",
   "chapter": "Young Adulthood",
-  "about": ""
+  "about": "",
+  "set": "Turning Points",
+  "start": ""
  },
  {
   "id": "m24",
   "for": "Both",
   "text": "Who were your people in those years?",
   "chapter": "Young Adulthood",
-  "about": ""
+  "about": "",
+  "set": "Starting Out",
+  "start": ""
  },
  {
   "id": "m25",
   "for": "Both",
   "text": "What is a chance you took, or one you wish you had taken?",
   "chapter": "Young Adulthood",
-  "about": ""
+  "about": "",
+  "set": "Starting Out",
+  "start": ""
  },
  {
   "id": "m26",
   "for": "Both",
-  "text": "How did you two meet? Start with where you were standing.",
+  "text": "How did you and your spouse meet? Start with where you were.",
   "chapter": "Love and Marriage",
-  "about": "me, spouse"
+  "about": "me, spouse",
+  "set": "Start Here",
+  "start": ""
  },
  {
   "id": "m27",
   "for": "Both",
-  "text": "When did you know this was the person for you?",
+  "text": "When did you know your spouse was the person for you?",
   "chapter": "Love and Marriage",
-  "about": "me, spouse"
+  "about": "me, spouse",
+  "set": "Love and Marriage",
+  "start": "Finish: I knew when"
  },
  {
   "id": "m28",
   "for": "Both",
   "text": "Tell me about the proposal.",
   "chapter": "Love and Marriage",
-  "about": "me, spouse"
+  "about": "me, spouse",
+  "set": "Love and Marriage",
+  "start": "Choose: A complete surprise / I saw it coming / We just decided > Where were you, and what was said?"
  },
  {
   "id": "m29",
   "for": "Both",
   "text": "Tell me about your wedding day, including what went wrong.",
   "chapter": "Love and Marriage",
-  "about": "me, spouse"
+  "about": "me, spouse",
+  "set": "Love and Marriage",
+  "start": ""
  },
  {
   "id": "m30",
   "for": "Both",
   "text": "What was your first home together like?",
   "chapter": "Love and Marriage",
-  "about": "me, spouse"
+  "about": "me, spouse",
+  "set": "Love and Marriage",
+  "start": ""
  },
  {
   "id": "m31",
   "for": "Both",
-  "text": "What was the hardest thing you two got through, and how did you do it?",
+  "text": "What is the hardest thing you and your spouse got through together, and how did you do it?",
   "chapter": "Love and Marriage",
-  "about": "me, spouse"
+  "about": "me, spouse",
+  "set": "The Hard Times",
+  "start": ""
  },
  {
   "id": "m32",
   "for": "Both",
   "text": "How did you end up in the work you did?",
   "chapter": "Career",
-  "about": ""
+  "about": "",
+  "set": "Work",
+  "start": "Choose: I planned it / I fell into it / Someone got me in > What were you doing just before that?"
  },
  {
   "id": "m33",
   "for": "Both",
   "text": "Tell me about your first day on the job.",
   "chapter": "Career",
-  "about": ""
+  "about": "",
+  "set": "Work",
+  "start": ""
  },
  {
   "id": "m34",
   "for": "Both",
   "text": "Who taught you the most at work, and what did they teach you?",
   "chapter": "Career",
-  "about": ""
+  "about": "",
+  "set": "Work",
+  "start": ""
  },
  {
   "id": "m35",
   "for": "Both",
   "text": "Tell me about the best day you ever had at work.",
   "chapter": "Career",
-  "about": ""
+  "about": "",
+  "set": "Work",
+  "start": ""
  },
  {
   "id": "m36",
   "for": "Both",
   "text": "Tell me about a day at work you would rather forget.",
   "chapter": "Career",
-  "about": ""
+  "about": "",
+  "set": "Work",
+  "start": ""
  },
  {
   "id": "m37",
   "for": "Both",
   "text": "What did your work cost you, and what did it give you?",
   "chapter": "Career",
-  "about": ""
+  "about": "",
+  "set": "Work",
+  "start": ""
  },
  {
   "id": "m38",
   "for": "Both",
   "text": "Tell me about the day you found out you were going to be a parent.",
   "chapter": "Raising Kids",
-  "about": ""
+  "about": "",
+  "set": "Raising the Kids",
+  "start": ""
  },
  {
   "id": "m39",
   "for": "Both",
-  "text": "Tell me about the day each of us was born.",
+  "text": "Tell me about the day each of your children was born.",
   "chapter": "Raising Kids",
-  "about": "children"
+  "about": "children",
+  "set": "Raising the Kids",
+  "start": ""
  },
  {
   "id": "m40",
   "for": "Both",
-  "text": "What was a normal evening like when we were little?",
+  "text": "What was a normal evening like when your children were little?",
   "chapter": "Raising Kids",
-  "about": "children"
+  "about": "children",
+  "set": "Raising the Kids",
+  "start": ""
  },
  {
   "id": "m41",
   "for": "Both",
-  "text": "Tell me about each of us as a kid. What did we do that was so like us?",
+  "text": "What was each of your children like as a kid? Tell one story about each.",
   "chapter": "Raising Kids",
-  "about": "children"
+  "about": "children",
+  "set": "Start Here",
+  "start": ""
  },
  {
   "id": "m42",
   "for": "Both",
-  "text": "What is a time one of us really scared you?",
+  "text": "Tell me about a time one of your children really scared you.",
   "chapter": "Raising Kids",
-  "about": "one child"
+  "about": "one child",
+  "set": "Raising the Kids",
+  "start": ""
  },
  {
   "id": "m43",
   "for": "Both",
   "text": "Tell me about a family trip that didn't go as planned.",
   "chapter": "Raising Kids",
-  "about": ""
+  "about": "",
+  "set": "Family Life",
+  "start": "Choose: The weather / The car / The people > What went wrong first?"
  },
  {
   "id": "m44",
   "for": "Both",
   "text": "What did you get right as a parent, and what would you do differently?",
   "chapter": "Raising Kids",
-  "about": ""
+  "about": "",
+  "set": "Family Life",
+  "start": "Finish: The thing I'm glad I did as a parent was"
  },
  {
   "id": "m45",
   "for": "Both",
   "text": "What is one decision that changed the whole direction of your life?",
   "chapter": "Turning Points",
-  "about": ""
+  "about": "",
+  "set": "Turning Points",
+  "start": ""
  },
  {
   "id": "m46",
   "for": "Both",
   "text": "Tell me about the hardest year you ever had, and what got you through it.",
   "chapter": "Turning Points",
-  "about": ""
+  "about": "",
+  "set": "The Hard Times",
+  "start": ""
  },
  {
   "id": "m47",
   "for": "Both",
   "text": "Tell me about someone you lost and still miss.",
   "chapter": "Turning Points",
-  "about": ""
+  "about": "",
+  "set": "The Hard Times",
+  "start": ""
  },
  {
   "id": "m48",
   "for": "Both",
   "text": "When were you most afraid?",
   "chapter": "Turning Points",
-  "about": ""
+  "about": "",
+  "set": "The Hard Times",
+  "start": ""
  },
  {
   "id": "m49",
   "for": "Both",
   "text": "Tell me about a time someone showed you kindness you never forgot.",
   "chapter": "Turning Points",
-  "about": ""
+  "about": "",
+  "set": "Turning Points",
+  "start": ""
  },
  {
   "id": "m50",
   "for": "Both",
-  "text": "What was it like to watch us grow up and leave home?",
+  "text": "What was it like when your children grew up and left home?",
   "chapter": "Grandkids and Later Years",
-  "about": "children"
+  "about": "children",
+  "set": "Life Now",
+  "start": ""
  },
  {
   "id": "m51",
   "for": "Both",
   "text": "Tell me about becoming a grandparent, or the kind you hope to be.",
   "chapter": "Grandkids and Later Years",
-  "about": ""
+  "about": "",
+  "set": "Life Now",
+  "start": ""
  },
  {
   "id": "m52",
   "for": "Both",
   "text": "What do you enjoy now that you never had time for before?",
   "chapter": "Grandkids and Later Years",
-  "about": ""
+  "about": "",
+  "set": "Life Now",
+  "start": ""
  },
  {
   "id": "m53",
   "for": "Both",
   "text": "What does a perfect ordinary day look like to you now?",
   "chapter": "Grandkids and Later Years",
-  "about": ""
+  "about": "",
+  "set": "Life Now",
+  "start": "Choose: At home / Outdoors / With family > Start with the morning."
  },
  {
   "id": "m54",
   "for": "Both",
   "text": "What did you worry about that turned out not to matter?",
   "chapter": "What I've Learned",
-  "about": ""
+  "about": "",
+  "set": "What I've Learned",
+  "start": "Finish: I used to lose sleep over"
  },
  {
   "id": "m55",
   "for": "Both",
   "text": "What do you believe in most, and where did that come from?",
   "chapter": "What I've Learned",
-  "about": ""
+  "about": "",
+  "set": "What I've Learned",
+  "start": ""
  },
  {
   "id": "m56",
   "for": "Both",
   "text": "What would you tell yourself at twenty?",
   "chapter": "What I've Learned",
-  "about": ""
+  "about": "",
+  "set": "What I've Learned",
+  "start": "Finish: If I could sit down with myself at twenty, I would say"
  },
  {
   "id": "m57",
   "for": "Both",
   "text": "What are you proudest of?",
   "chapter": "What I've Learned",
-  "about": ""
+  "about": "",
+  "set": "What I've Learned",
+  "start": "Finish: I'm proudest of"
  },
  {
   "id": "m58",
   "for": "Both",
   "text": "What do you want the family who haven't been born yet to know about you?",
   "chapter": "What I've Learned",
-  "about": ""
+  "about": "",
+  "set": "What I've Learned",
+  "start": ""
  },
  {
   "id": "m59",
   "for": "Both",
   "text": "Say your full name, today's date and where you're sitting right now.",
   "chapter": "In Their Own Voice",
-  "about": ""
+  "about": "",
+  "set": "Places and Times",
+  "start": ""
  },
  {
   "id": "m60",
   "for": "Both",
   "text": "Tell your favorite joke, the way you always tell it.",
   "chapter": "In Their Own Voice",
-  "about": ""
+  "about": "",
+  "set": "Growing Up",
+  "start": ""
  },
  {
   "id": "m61",
   "for": "Both",
-  "text": "Sing or hum a song you used to sing to us, or one you love.",
+  "text": "Sing or hum a song you used to sing to your children, or one you love.",
   "chapter": "In Their Own Voice",
-  "about": ""
+  "about": "",
+  "set": "Love and Marriage",
+  "start": ""
  },
  {
   "id": "m62",
   "for": "Both",
-  "text": "Say good night the way you used to when we were little.",
+  "text": "Say good night the way you used to when your children were little.",
   "chapter": "In Their Own Voice",
-  "about": ""
+  "about": "",
+  "set": "Start Here",
+  "start": ""
  },
  {
   "id": "m63",
   "for": "Both",
   "text": "Say each person's name in the family, and one thing you love about them.",
   "chapter": "In Their Own Voice",
-  "about": ""
+  "about": "",
+  "set": "Life Now",
+  "start": ""
  },
  {
   "id": "m64",
   "for": "Both",
   "text": "Tell me how to make the family recipe that should never be lost.",
   "chapter": "In Their Own Voice",
-  "about": ""
+  "about": "",
+  "set": "Family Life",
+  "start": ""
  },
  {
   "id": "m65",
   "for": "Family",
   "text": "What is your favorite memory with {parents}?",
   "chapter": "Family Memories",
-  "about": "parents asked about"
+  "about": "parents asked about",
+  "set": "Favorite Memories",
+  "start": ""
  },
  {
   "id": "m66",
   "for": "Family",
   "text": "What is a story about {parents} that always makes you laugh?",
   "chapter": "Family Memories",
-  "about": "parents asked about"
+  "about": "parents asked about",
+  "set": "Favorite Memories",
+  "start": "Choose: Something said / Something done / Something that went wrong > Set the scene. Who was there?"
  },
  {
   "id": "m67",
   "for": "Family",
   "text": "What did {parents} teach you, on purpose or by accident?",
   "chapter": "Family Memories",
-  "about": "parents asked about"
+  "about": "parents asked about",
+  "set": "Thank-Yous and Lessons",
+  "start": ""
  },
  {
   "id": "m68",
   "for": "Family",
-  "text": "What do you remember about {parents}' house when you were a kid?",
+  "text": "What do you remember about being at {parents}' house?",
   "chapter": "Family Memories",
-  "about": "parents asked about"
+  "about": "parents asked about",
+  "set": "Favorite Memories",
+  "start": ""
  },
  {
   "id": "m69",
   "for": "Family",
   "text": "Tell about a time {parents} were there when you needed them.",
   "chapter": "Family Memories",
-  "about": "parents asked about"
+  "about": "parents asked about",
+  "set": "Thank-Yous and Lessons",
+  "start": ""
  },
  {
   "id": "m70",
   "for": "Family",
   "text": "What do you do today because of {parents}?",
   "chapter": "Family Memories",
-  "about": "parents asked about"
+  "about": "parents asked about",
+  "set": "Thank-Yous and Lessons",
+  "start": "Finish: To this day, I still"
  },
  {
   "id": "m71",
   "for": "Family",
   "text": "What would you like {parents} to know?",
   "chapter": "Family Memories",
-  "about": "parents asked about"
+  "about": "parents asked about",
+  "set": "Thank-Yous and Lessons",
+  "start": ""
+ },
+ {
+  "id": "n01",
+  "for": "Both",
+  "text": "Tell me about your brothers and sisters. Who were you closest to, and who did you fight with?",
+  "chapter": "Childhood",
+  "about": "brothers and sisters",
+  "set": "Growing Up",
+  "start": ""
+ },
+ {
+  "id": "n02",
+  "for": "Both",
+  "text": "Which of the places you've lived did you love most, and what made you leave?",
+  "chapter": "Young Adulthood",
+  "about": "",
+  "set": "Places and Times",
+  "start": ""
+ },
+ {
+  "id": "n03",
+  "for": "Both",
+  "text": "What have you learned about staying together that nobody told you?",
+  "chapter": "Love and Marriage",
+  "about": "me, spouse",
+  "set": "The Hard Times",
+  "start": ""
+ },
+ {
+  "id": "n04",
+  "for": "Both",
+  "text": "Why did you choose the town where you raised your children?",
+  "chapter": "Raising Kids",
+  "about": "children",
+  "set": "Family Life",
+  "start": ""
+ },
+ {
+  "id": "n05",
+  "for": "Both",
+  "text": "What did you do as a family when money was tight?",
+  "chapter": "Raising Kids",
+  "about": "children",
+  "set": "Family Life",
+  "start": ""
+ },
+ {
+  "id": "n06",
+  "for": "Both",
+  "text": "Which family tradition did you start on purpose, and which one just happened?",
+  "chapter": "Raising Kids",
+  "about": "",
+  "set": "Raising the Kids",
+  "start": ""
+ },
+ {
+  "id": "n07",
+  "for": "Both",
+  "text": "What event in the news do you remember exactly where you were for?",
+  "chapter": "Turning Points",
+  "about": "",
+  "set": "Places and Times",
+  "start": ""
+ },
+ {
+  "id": "n08",
+  "for": "Both",
+  "text": "Tell me about a place you visited that you never forgot.",
+  "chapter": "Grandkids and Later Years",
+  "about": "",
+  "set": "Places and Times",
+  "start": ""
+ },
+ {
+  "id": "n09",
+  "for": "Both",
+  "text": "Who has been a true friend to you, and how do you know?",
+  "chapter": "What I've Learned",
+  "about": "",
+  "set": "Turning Points",
+  "start": "Finish: I knew I had a real friend when"
+ },
+ {
+  "id": "n10",
+  "for": "Both",
+  "text": "Pick one old photo and tell me what was happening just before or just after it was taken.",
+  "chapter": "In Their Own Voice",
+  "about": "",
+  "set": "Start Here",
+  "start": ""
+ },
+ {
+  "id": "n11",
+  "for": "Family",
+  "text": "What trip or holiday does the family still talk about?",
+  "chapter": "Family Memories",
+  "about": "",
+  "set": "Favorite Memories",
+  "start": "Choose: Far away / Close to home / A holiday at home > What is the part everyone still tells?"
+ },
+ {
+  "id": "n12",
+  "for": "Family",
+  "text": "Tell me about growing up with your brothers and sisters. What would they tell differently?",
+  "chapter": "Family Memories",
+  "about": "brothers and sisters",
+  "set": "Favorite Memories",
+  "start": ""
+ },
+ {
+  "id": "n13",
+  "for": "Family",
+  "text": "What is something about you that most of the family doesn't know?",
+  "chapter": "Family Memories",
+  "about": "me",
+  "set": "Thank-Yous and Lessons",
+  "start": ""
+ },
+ {
+  "id": "n14",
+  "for": "Married in",
+  "text": "Tell me about your own parents. What should the children in this family know about them?",
+  "chapter": "Family Memories",
+  "about": "parents",
+  "set": "Your Side of the Family",
+  "start": "Finish: My own parents always"
+ },
+ {
+  "id": "n15",
+  "for": "Married in",
+  "text": "Tell me about your own grandparents. What was it like to visit their house?",
+  "chapter": "Family Memories",
+  "about": "grandparents",
+  "set": "Your Side of the Family",
+  "start": ""
+ },
+ {
+  "id": "n16",
+  "for": "Married in",
+  "text": "Where did your side of the family come from, and what stories were passed down?",
+  "chapter": "Family Memories",
+  "about": "parents, grandparents",
+  "set": "Your Side of the Family",
+  "start": ""
+ },
+ {
+  "id": "n17",
+  "for": "Married in",
+  "text": "What tradition did you bring with you from your own family?",
+  "chapter": "Family Memories",
+  "about": "me",
+  "set": "Your Side of the Family",
+  "start": "Finish: In my family, we always"
+ },
+ {
+  "id": "n18",
+  "for": "Married in",
+  "text": "What do you remember about meeting your spouse's family for the first time?",
+  "chapter": "Family Memories",
+  "about": "me, spouse",
+  "set": "Your Side of the Family",
+  "start": "Choose: Nervous / Excited / Overwhelmed > Who do you remember first?"
  }
 ];
-const DEFAULT_CHAPTERS=["Where We Come From", "Childhood", "Teenage Years", "Young Adulthood", "Love and Marriage", "Career", "Raising Kids", "Turning Points", "Grandkids and Later Years", "What I've Learned", "In Their Own Voice", "Family Memories"];
+const DEFAULT_CHAPTERS=["Where We Come From", "Childhood", "Teenage Years", "Young Adulthood", "Love and Marriage", "Career", "Raising Kids", "Turning Points", "Grandkids and Later Years", "What I've Learned", "In Their Own Voice", "Family Memories"],DEFAULT_SETS=["Start Here", "Growing Up", "Love and Marriage", "Raising the Kids", "Family Life", "Teenage Years", "Starting Out", "Work", "Where We Come From", "Questions Just for You", "More About Childhood", "Places and Times", "Life Now", "Turning Points", "The Hard Times", "What I've Learned", "Favorite Memories", "Thank-Yous and Lessons", "Your Side of the Family"];
 const MAX_SECONDS=30*60;
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem('stories.'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('stories.'+k,v)}catch(e){}}};
@@ -746,9 +1060,9 @@ const endpoint=appId?'https://script.google.com/macros/s/'+appId+'/exec':'';
 if(endpoint)store.set('app',appId);
 let token=store.get('token')||'';
 
-let data={people:['Mom','Dad'],questions:DEFAULT_QUESTIONS,chapters:DEFAULT_CHAPTERS,answered:[],stories:[],members:[],me:null,keep:null};
+let data={people:['Mom','Dad'],questions:DEFAULT_QUESTIONS,chapters:DEFAULT_CHAPTERS,sets:DEFAULT_SETS,answered:[],stories:[],members:[],me:null,keep:null};
 try{const c=JSON.parse(store.get('data'));if(c&&endpoint&&token)data=Object.assign(data,c)}catch(e){}
-let who=store.get('teller')||'',ownQ=null,at=0,cur=null,local=[],sending=false;
+let who=store.get('teller')||'',ownQ=null,curQ=null,picked=null,cur=null,local=[],sending=false;
 
 /* ---------- storage on the phone, so a dropped connection never loses a story ---------- */
 const dbp=new Promise((ok,no)=>{const r=indexedDB.open('stories',1);
@@ -766,7 +1080,7 @@ const drop=id=>tx(['recs','chunks'],'readwrite',t=>{t.objectStore('recs').delete
 
 let treeView=store.get('treeView')||'tree';
 /* ---------- screens ---------- */
-function show(id){for(const s of document.querySelectorAll('section'))s.hidden=s.id!==id;if(id==='login'||id==='code')$('title').textContent='Our Stories';const T={home:'Our Stories',me:'Our Stories',listen:'Our timeline',lived:'Our Stories',livedList:'Our Stories',tree:'Family tree',claim:'Family tree',person:'Family tree',kinForm:'Family tree',start:'Add a story',own:'Add a story',place:'Our Stories',family:'Family',safe:'Keeping it safe'};if(T[id])$('title').textContent=T[id];$('listBtn').hidden=!['ask','list','who','listen','family','safe','write','after','start','own','tree','claim','person','kinForm','livedList'].includes(id);for(const a of document.querySelectorAll('#stories audio'))a.pause();document.querySelector('main').classList.toggle('big',id==='login'||id==='home');document.querySelector('main').classList.toggle('wide',id==='tree'&&treeView!=='list');scrollTo(0,0)}
+function show(id){for(const s of document.querySelectorAll('section'))s.hidden=s.id!==id;if(id==='login'||id==='code')$('title').textContent='Our Stories';const T={home:'Our Stories',me:'Our Stories',listen:'Our timeline',lived:'Our Stories',livedList:'Our Stories',tree:'Family tree',claim:'Family tree',person:'Family tree',kinForm:'Family tree',sets:'Questions',pick:'Questions',finished:'Our Stories',start:'Add a story',own:'Add a story',place:'Our Stories',family:'Family',safe:'Keeping it safe'};if(T[id])$('title').textContent=T[id];$('listBtn').hidden=!['ask','list','who','listen','family','safe','write','after','start','own','tree','claim','person','kinForm','livedList','sets','pick','finished'].includes(id);for(const a of document.querySelectorAll('#stories audio'))a.pause();document.querySelector('main').classList.toggle('big',id==='login'||id==='home');document.querySelector('main').classList.toggle('wide',id==='tree'&&treeView!=='list');scrollTo(0,0)}
 function say(t){$('msg').textContent=t||'';$('msg').hidden=!t}
 // Parents get the memoir questions. Everyone else gets questions about them.
 const myName=()=>(data.me&&data.me.name)||'Me';
@@ -775,25 +1089,72 @@ const parent=()=>data.people.includes(who)||!data.me||(who===myName()&&data.me.r
 // {parents} in a question becomes whatever they are to the person being asked.
 const possess=n=>n+(n.endsWith('s')?"'":"'s");
 const theirName=()=>{const rel=who===myName()&&data.me?data.me.relation:'';return {Son:'your parents',Daughter:'your parents',Grandchild:'your grandparents','Great-grandchild':'your great-grandparents','Son-in-law or daughter-in-law':"your spouse's parents"}[rel]||data.people.join(' and ')};
-const mine=()=>data.questions.map(q=>q.text.includes('{parents}')?{...q,text:q.text.replaceAll("{parents}'",possess(theirName())).replaceAll('{parents}',theirName())}:q).filter(q=>q.for==='Everyone'||q.for===who||(q.for==='Family'?!parent():(!q.for||q.for==='Both')&&parent()));
-const now=()=>ownQ||mine()[at];
+const mine=()=>data.questions.map(q=>q.text.includes('{parents}')?{...q,text:q.text.replaceAll("{parents}'",possess(theirName())).replaceAll('{parents}',theirName())}:q).filter(q=>q.for==='Everyone'||q.for===who||(tree&&q.for===tellerId(who))||(q.for==='Family'?!parent():q.for==='Married in'?who===myName()&&/in-law/.test(data.me&&data.me.relation||''):(!q.for||q.for==='Both')&&parent()))
+  .map((q,n)=>[data.chapters.indexOf(q.chapter),n,q]).sort((a,b)=>(a[0]<0?99:a[0])-(b[0]<0?99:b[0])||a[1]-b[1]).map(z=>z[2]); // chapter by chapter, whatever order the Sheet is in
+const now=()=>ownQ||curQ;
 const done=q=>data.answered.some(a=>a.who===who&&a.qid===q.id)||local.some(a=>a.who===who&&a.qid===q.id&&a.status==='pending');
 function pickWho(){$('people').replaceChildren(...tellers().map(n=>{const b=document.createElement('button');b.className='wide';b.textContent=n===myName()?n+' (me)':n;b.onclick=()=>{who=n;store.set('teller',n);start()};return b}));show('who')}
 function start(){if(!tellers().includes(who))who=myName();ownQ=null;say('');$('startQ').textContent=who===myName()?'What would you like to share?':"What would "+who+" like to share?";
   $('ownBtn').textContent=who===myName()?'Tell a story of my own':'Tell any story';$('switch').textContent=who===myName()?"I'm helping someone else tell theirs":'Go back to telling mine';show('start')}
 $('switch').onclick=()=>{if(who===myName())return pickWho();who=myName();store.set('teller','');start()};
 let ownPeople=[];
-$('ownBtn').onclick=()=>{ownPeople=[];$('ownTitle').value='';show('own');$('ownTitle').focus()};$('qBtn').onclick=()=>goNext(-1);
+$('ownBtn').onclick=()=>{ownPeople=[];$('ownTitle').value='';show('own');$('ownTitle').focus()};$('qBtn').onclick=()=>setList();
 $('ownForm').onsubmit=e=>{e.preventDefault();const t=$('ownTitle').value.replace(/\s+/g,' ').trim();if(!t)return;ownQ={id:'own-'+crypto.randomUUID(),text:t,chapter:'',people:ownPeople};ask()};
-function goNext(from){ownQ=null;const l=mine();for(let i=1;i<=l.length;i++){const n=(from+i+l.length)%l.length;if(!done(l[n])){at=n;return ask()}}at=0;ask()}
-const onward=()=>ownQ?(ownQ=null,home()):goNext(at);
-function ask(){const l=mine();if(!ownQ&&!l.length){say('There are no questions yet. Add some to the Questions tab.');return show('list')}
-  if(!ownQ)at=(at+l.length)%l.length;const q=now();$('title').textContent=who===myName()?'My story':who+"'s story";$('q').textContent=q.text;
-  $('count').textContent=ownQ?'':(q.chapter?q.chapter+', question ':'Question ')+(at+1)+' of '+l.length+(done(q)?' (already answered)':'');$('steps').hidden=!!ownQ;show('ask')}
-function list(){if(!tellers().includes(who))who=myName();let last=null;const out=[];mine().forEach((q,i)=>{if(q.chapter&&q.chapter!==last){last=q.chapter;const h=document.createElement('h2');h.textContent=last;out.push(h)}
+/* ---------- sets of questions ---------- */
+const EVERY=' every',LATER=' later'; // not real set names
+let inSet='',turn=0,whole=false,wasOpen=false;
+const setOf=q=>q.set||(data.sets?'More Questions':q.chapter||'More Questions');
+const laterIds=()=>{try{return JSON.parse(store.get('later.'+who)||'[]')}catch(e){return []}};
+const setLater=(q,on)=>store.set('later.'+who,JSON.stringify(laterIds().filter(i=>i!==q.id).concat(on?[q.id]:[])));
+const waiting=q=>!done(q)&&laterIds().includes(q.id);
+// Every set this person has questions in, in the order on the Sets tab.
+function sets(){const m=new Map(),o=data.sets||[],n=x=>{const i=o.indexOf(x);return i<0?999:i};for(const q of mine()){const k=setOf(q);if(!m.has(k))m.set(k,{name:k,qs:[]});m.get(k).qs.push(q)}
+  return [...m.values()].map(s=>({...s,did:s.qs.filter(done).length,open:s.qs.filter(q=>!done(q)&&!waiting(q))})).sort((a,b)=>n(a.name)-n(b.name))}
+const aSet=n=>sets().find(s=>s.name===n);
+const complete=s=>!!s&&!s.open.length&&s.did>0;
+const mineToo=()=>who===myName();
+function bits(s){const d=document.createElement('span');d.className='bits';d.setAttribute('aria-hidden','true');for(let i=0;i<s.qs.length;i++){const b=document.createElement('i');if(i<s.did)b.className='on';d.append(b)}return d}
+function setCard(text,small,go,cls){const b=document.createElement('button');b.className='card'+(cls?' '+cls:'');b.textContent=text;if(small){const s=document.createElement('small');s.textContent=small;b.append(s)}b.onclick=go;return b}
+function setList(){if(!tellers().includes(who))who=myName();ownQ=null;say('');const l=sets(),up=l.find(s=>s.open.length),later=mine().filter(waiting);
+  if(!l.length)say('There are no questions yet. Add some to the Questions tab.');
+  $('setsHead').textContent=mineToo()?'What do you feel like talking about?':'What does '+who+' feel like talking about?';
+  const out=l.map(s=>{const b=setCard(s.name,s.did===s.qs.length?'Finished':s.did?s.did+' of '+s.qs.length+' answered':s.qs.length+(s.qs.length===1?' question':' questions')+(s===up?'. A good place to '+(l.some(x=>x.did)?'go next':'start'):''),()=>openSet(s.name),s===up?'nextUp':s.did===s.qs.length?'full':'');b.append(bits(s));return b});
+  if(later.length)out.push(setCard('Maybe later',later.length+(later.length===1?' question':' questions')+' you set aside',()=>openSet(LATER)));
+  $('setItems').replaceChildren(...out);$('surprise').hidden=!up;$('every').hidden=!l.length;show('sets')}
+function openSet(n){inSet=n;turn=0;whole=false;pick()}
+// Three to choose from. A surprise takes one from each of the next few sets, so the harder ones never come up first.
+function choices(){if(inSet===LATER)return mine().filter(waiting);if(inSet!==EVERY)return (aSet(inSet)||{open:[]}).open;
+  const l=sets().filter(s=>s.open.length).slice(0,4),out=[];for(let i=0;l.some(s=>s.open[i]);i++)for(const s of l)if(s.open[i])out.push(s.open[i]);return out}
+function pick(){ownQ=null;say('');const s=aSet(inSet),all=choices();if(!s&&!all.length)return setList();if(s&&!all.length)whole=true;
+  const from=all.length>3?turn*3%all.length:0,three=all.length>3?[0,1,2].map(i=>all[(from+i)%all.length]):all,l=whole&&s?s.qs:three;
+  $('pkHead').textContent=s?s.name:inSet===LATER?'Maybe later':'Surprise me';$('pkCount').textContent=s?s.did+' of '+s.qs.length+' answered':'';$('pkCount').hidden=!s;
+  $('pkWhy').textContent=whole?'Tap any question.':l.length>1?'Pick the one that sparks something.':'Just this one left.';
+  $('pkItems').className='ideas';$('pkItems').replaceChildren(...l.map(q=>setCard(q.text,done(q)?'Answered':whole&&waiting(q)?'Maybe later':'',()=>openQ(q),done(q)?'full':'')));
+  $('pkMore').hidden=whole||all.length<4;$('pkAll').hidden=!s||!all.length||(!whole&&s.qs.length===l.length);$('pkAll').textContent=whole?'Help me choose':'See the whole set';show('pick')}
+$('pkMore').onclick=()=>{turn++;pick()};$('pkAll').onclick=()=>{whole=!whole;pick()};$('pkBack').onclick=()=>setList();
+$('surprise').onclick=()=>openSet(EVERY);$('every').onclick=()=>list();
+function openQ(q){ownQ=null;curQ=q;picked=null;wasOpen=!complete(aSet(setOf(q)));ask()}
+// After a story is saved, or a question is set aside.
+function onward(){if(ownQ){ownQ=null;return home()}const s=curQ&&aSet(setOf(curQ));if(wasOpen&&complete(s))return finished(s);inSet?pick():setList()}
+function finished(s){const next=sets().find(x=>x.open.length),aside=s.qs.length-s.did;$('fHead').textContent='Nicely done! '+s.name+' is finished.';
+  $('fText').textContent=(s.did===1?"That's a story":"That's "+s.did+' stories')+' the family will always have.'+(aside?' '+(aside===1?'One question is':aside+' questions are')+' waiting under Maybe later.':'');
+  $('fNext').hidden=!next;if(next){$('fNext').textContent='Next: '+next.name;$('fNext').onclick=()=>openSet(next.name)}show('finished')}
+$('fSee').onclick=()=>$('goListen').onclick();$('fDone').onclick=()=>home();
+// A quick way in: "Choose: this / that > follow-up", or "Finish: the start of a sentence".
+function starterOf(q){const t=String(q&&q.start||''),c=/^choose:\s*([^>]+)(?:>\s*(.*))?$/i.exec(t),f=/^finish:\s*(.+)$/i.exec(t);
+  if(c){const o=c[1].split('/').map(x=>x.trim()).filter(Boolean);return o.length>1?{options:o,follow:(c[2]||'').trim()}:null}
+  return f?{lead:f[1].replace(/[\s.…]+$/,'')}:null}
+function drawStarter(q){const z=starterOf(q),box=$('starter');$('ask').classList.toggle('lead',!!z);if(!z)return box.replaceChildren();
+  const p=document.createElement('p');p.textContent=z.options?'Not sure where to begin? Tap one.':'Or just finish this sentence:';
+  const l=(z.options||[z.lead+'...']).map(o=>{const b=document.createElement('button');b.type='button';b.textContent=o;b.setAttribute('aria-pressed',String(!!picked&&picked.label===o));b.onclick=()=>{picked=picked&&picked.label===o?null:{label:o,follow:z.follow||'',lead:z.lead||''};drawStarter(q)};return b});
+  const f=document.createElement('p');f.className='follow';f.textContent=picked?picked.lead?'Say it out loud, then keep going.':picked.follow:'';f.hidden=!f.textContent;box.replaceChildren(p,...l,f)}
+const asked=q=>q.text+(picked&&!picked.lead?' ('+picked.label+')':''); // what they tapped is kept with the question
+function ask(){const q=now();if(!q)return setList();if(ownQ)picked=null;$('title').textContent=who===myName()?'My story':who+"'s story";$('q').textContent=q.text;
+  $('count').textContent=ownQ?'':setOf(q)+(done(q)?' (already answered)':'');drawStarter(ownQ?null:q);$('next').hidden=!!ownQ||done(q)||waiting(q);$('steps').hidden=!!ownQ;show('ask')}
+function list(){let last=null;const out=[];for(const q of mine()){if(q.chapter&&q.chapter!==last){last=q.chapter;const h=document.createElement('h2');h.textContent=last;out.push(h)}
   const li=document.createElement('li'),b=document.createElement('button');li.style.listStyle='none';b.textContent=q.text;
-  if(done(q)){const s=document.createElement('small');s.textContent='Answered';b.append(s)}b.onclick=()=>{ownQ=null;at=i;ask()};li.append(b);out.push(li)});$('items').replaceChildren(...out);$('title').textContent='Questions';show('list')}
-$('prev').onclick=()=>{at--;ask()};$('next').onclick=()=>{at++;ask()};
+  if(done(q)){const s=document.createElement('small');s.textContent='Answered';b.append(s)}b.onclick=()=>{inSet='';openQ(q)};li.append(b);out.push(li)}$('items').replaceChildren(...out);$('title').textContent='Questions';show('list')}
+$('prev').onclick=()=>inSet?pick():list();$('next').onclick=()=>{setLater(curQ,true);onward()};
 /* ---------- writing ---------- */
 let writing=null; // {id,who,qid,question,back,started}
 const draftKey=w=>'draft.'+w.who+'.'+w.qid;
@@ -801,10 +1162,10 @@ function write(w){writing=w;$('q3').textContent=w.question;const d=store.get(dra
   $('draftNote').textContent=d&&d!==w.text?'Picked up where you left off.':'Your words are kept on this phone as you type.';$('title').textContent=w.who===myName()?'My story':w.who+"'s story";say('');show('write')}
 $('writeBtn').onclick=()=>{const q=now(),same=x=>x.who===who&&x.qid===q.id;
   const had=local.find(x=>x.kind==='text'&&same(x))||data.stories.find(x=>x.kind==='text'&&x.mine&&same(x)); // carry on with the same story, not a second one
-  write({id:had?had.id:crypto.randomUUID(),who,qid:q.id,question:q.text,chapter:q.chapter||'',people:q.people||tagsFor(q,who),text:had?had.text:'',started:had&&(had.started||new Date(had.when).toISOString()),back:'ask'})};
+  write({id:had?had.id:crypto.randomUUID(),who,qid:q.id,question:had?had.question||q.text:asked(q),chapter:q.chapter||'',people:q.people||tagsFor(q,who),text:had?had.text:picked&&picked.lead?picked.lead+' ':'',lead:had?'':picked&&picked.lead||'',started:had&&(had.started||new Date(had.when).toISOString()),back:'ask'})};
 $('text').oninput=()=>{if(writing)store.set(draftKey(writing),$('text').value)};
 $('leaveText').onclick=()=>writing.back==='listen'?$('goListen').onclick():ask();
-$('saveText').onclick=async()=>{const w=writing,text=$('text').value.trim();if(!text)return say('Write a few words first.');
+$('saveText').onclick=async()=>{const w=writing,text=$('text').value.trim();if(!text||(w.lead&&text===w.lead))return say('Write a few words first.');
   $('saveText').disabled=true;
   try{await putRec({id:w.id,kind:'text',rev:crypto.randomUUID(),who:w.who,qid:w.qid,question:w.question,chapter:w.chapter||'',people:w.people||[],text,started:w.started||new Date().toISOString(),seconds:0,status:'pending',updated:Date.now()});
     store.set(draftKey(w),'');local=await allRecs();say('');flush();if(w.back==='listen')$('goListen').onclick();else placeOr(w,()=>show('after'))}
@@ -844,7 +1205,8 @@ const aboutKinds=qid=>{const q=data.questions.find(x=>x.id===qid);if(!q)return [
 // For one kind of relative: who is known, whether the teller has to say which one, and who could still be added.
 function relativesFor(kind,id){const k=relatives(id),x=byId(id),of=i=>i===id?'':first(byId(i).name)+"'s ",out={ids:[],pick:'',adds:[],gap:''},me=id===tree.me,your=me?'your ':first(x.name)+"'s ";
   const add=(rel,to,label)=>out.adds.push({rel,to,label});
-  if(kind==='me')out.ids=[id];
+  if(byId(kind))out.ids=[kind]; // a person named by their ID in the Tree tab
+  else if(kind==='me')out.ids=[id];
   else if(kind==='parents'||kind==='mother'||kind==='father'){out.ids=k.parents;if(kind!=='parents')out.pick='Which one is '+your+kind+'?';if(k.parents.length<2)add('parent',id,'Add '+your+(kind==='parents'?'parent':kind));if(!k.parents.length||kind==='parents'&&k.parents.length<2)out.gap=k.parents.length?'Only one parent is in the family tree so far.':(me?'Your':your.trim())+' parents are not in the family tree yet.'}
   else if(kind==='grandparents'){out.ids=uniq(k.parents.flatMap(i=>byId(i).parents.filter(byId)));if(k.parents.length<2)add('parent',id,'Add '+your+'parent');for(const i of k.parents)if(byId(i).parents.filter(byId).length<2)add('parent',i,'Add '+of(i)+'parent');
     if(!k.parents.length)out.gap='To add '+your+'grandparents, start with '+your+'parents.';else if(!out.ids.length)out.gap=(me?'Your':your.trim())+' grandparents are not in the family tree yet.';else if(out.ids.length<4)out.gap=out.ids.length+' of '+your+'4 grandparents '+(out.ids.length===1?'is':'are')+' in the family tree so far.'}
@@ -887,7 +1249,7 @@ $('placeForm').onsubmit=async e=>{e.preventDefault();const {g,then}=placing,year
     local=await allRecs();say('');flush();then()}catch(x){say("That didn't save. Please try again.")}};
 
 const home=()=>{say('');kinBack=null;for(const i of ['goListen','goFamily','goTree','out'])$(i).hidden=!endpoint;$('goKeep').hidden=!data.keep;$('goLived').hidden=!endpoint||data.places===undefined;livedLabel();show('home')};
-$('listBtn').onclick=home;$('goRec').onclick=start;$('goList').onclick=list;
+$('listBtn').onclick=home;$('goRec').onclick=start;$('goList').onclick=()=>setList();
 
 /* ---------- family and listening ---------- */
 const RELS=['Son','Daughter','Grandchild','Great-grandchild','Son-in-law or daughter-in-law','Brother or sister','Niece or nephew','Other family','Close friend','I am the one telling the stories'];
@@ -1326,7 +1688,7 @@ $('rec').onclick=async()=>{
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}});
     await dbp;
     const q=now(),m=mimeType(),mr=new MediaRecorder(stream,Object.assign({audioBitsPerSecond:96000},m?{mimeType:m}:{}));
-    const r={id:crypto.randomUUID(),who,qid:q.id,question:q.text,chapter:q.chapter||'',people:q.people||tagsFor(q,who),mime:(mr.mimeType||m||'audio/mp4').split(';')[0],started:new Date().toISOString(),seconds:0,status:'recording',updated:Date.now()};
+    const r={id:crypto.randomUUID(),who,qid:q.id,question:asked(q),chapter:q.chapter||'',people:q.people||tagsFor(q,who),mime:(mr.mimeType||m||'audio/mp4').split(';')[0],started:new Date().toISOString(),seconds:0,status:'recording',updated:Date.now()};
     cur={r,mr,stream,ms:0,since:Date.now(),writes:putRec(r),failed:false};const c=cur;
     c.writes.catch(()=>{c.failed=true});
     mr.ondataavailable=e=>{if(e.data.size){r.seconds=Math.round(elapsed(c)/1000);r.updated=Date.now();
@@ -1334,7 +1696,7 @@ $('rec').onclick=async()=>{
     mr.onstop=()=>stopped(c);
     stream.getAudioTracks()[0].onended=()=>finish();
     mr.start(3000);
-    $('q2').textContent=q.text;$('pause').hidden=!mr.pause;$('pause').textContent='Pause';$('liveNote').textContent='Recording. Keep this screen open.';show('live');
+    $('q2').textContent=picked?picked.lead?picked.lead+'...':q.text+' '+picked.follow:q.text;$('pause').hidden=!mr.pause;$('pause').textContent='Pause';$('liveNote').textContent='Recording. Keep this screen open.';show('live');
     meter(c);tick(c);
     try{c.lock=await navigator.wakeLock.request('screen')}catch(e){}
   }catch(e){
@@ -1408,7 +1770,7 @@ $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f
   if(!mime)return say('That kind of file will not work here. Use an m4a, mp3 or wav recording.');if(f.size>34e6)return say('That recording is too big to send. Split it into shorter pieces first.');
   say('');const u=URL.createObjectURL(f),a=new Audio(),seconds=await new Promise(ok=>{a.onloadedmetadata=()=>ok(isFinite(a.duration)?Math.round(a.duration):0);a.onerror=()=>ok(-1);setTimeout(()=>ok(0),5000);a.src=u});URL.revokeObjectURL(u);
   if(seconds<0)return say("That file won't play here, so it wasn't added.");
-  const q=now(),r={id:crypto.randomUUID(),who,qid:q.id,question:q.text,chapter:q.chapter||'',people:q.people||tagsFor(q,who),mime,started:new Date().toISOString(),seconds,status:'pending',updated:Date.now()};
+  const q=now(),r={id:crypto.randomUUID(),who,qid:q.id,question:asked(q),chapter:q.chapter||'',people:q.people||tagsFor(q,who),mime,started:new Date().toISOString(),seconds,status:'pending',updated:Date.now()};
   try{await addChunk(r.id,new Blob([await f.arrayBuffer()],{type:mime}));await putRec(r);local=await allRecs();placeOr(r,onward);flush()}catch(e){say("It couldn't be saved. Free up some space on this device and try again.")}};
 
 /* ---------- sending to Google Drive ---------- */
@@ -1439,7 +1801,7 @@ async function flush(){if(endpoint&&!token)gate();sendLived();if(sending)return;
 function status(t){$('status').textContent=t}
 async function load(){if(!endpoint||!token)return;try{const j=await api({action:'load'});if(!j.ok)return;
   const had=JSON.stringify([data.stories,data.members,data.keep]);
-  data={people:j.people,chapters:j.chapters||DEFAULT_CHAPTERS,questions:j.questions,answered:j.answered,stories:j.stories,members:j.members,me:j.me,keep:j.keep,places:j.places};store.set('data',JSON.stringify(data));
+  data={sets:j.sets,people:j.people,chapters:j.chapters||DEFAULT_CHAPTERS,questions:j.questions,answered:j.answered,stories:j.stories,members:j.members,me:j.me,keep:j.keep,places:j.places};store.set('data',JSON.stringify(data));
   if(cur)return;if(!data.me||!data.me.relation){rels();return show('me')}
   const fresh=had!==JSON.stringify([data.stories,data.members,data.keep]);
   if(!$('code').hidden)home();else if(!$('listen').hidden){if(fresh)stories()}else if(!$('family').hidden){if(fresh)members()}
